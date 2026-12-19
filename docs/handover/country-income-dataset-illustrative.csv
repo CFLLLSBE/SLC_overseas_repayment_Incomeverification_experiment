@@ -1,0 +1,367 @@
+country,currency,job_title,isco_08_code,annual_low,annual_high,basis,source
+Australia,AUD,Accountant,2411,64500,162000,"Annual gross pay, full time",Illustrative
+Australia,AUD,Actor,2655,26000,129500,"Annual gross pay, full time",Illustrative
+Australia,AUD,Administrator,4110,43000,75500,"Annual gross pay, full time",Illustrative
+Australia,AUD,Architect,2161,69000,172500,"Annual gross pay, full time",Illustrative
+Australia,AUD,Au pair,5311,17500,43000,"Annual gross pay, full time",Illustrative
+Australia,AUD,Barista,5132,36500,58000,"Annual gross pay, full time",Illustrative
+Australia,AUD,Bartender,5132,36500,64500,"Annual gross pay, full time",Illustrative
+Australia,AUD,Biomedical scientist,2131,60500,129500,"Annual gross pay, full time",Illustrative
+Australia,AUD,Bookkeeper,4311,47500,86500,"Annual gross pay, full time",Illustrative
+Australia,AUD,Bricklayer,7112,54000,108000,"Annual gross pay, full time",Illustrative
+Australia,AUD,Business analyst,2421,75500,172500,"Annual gross pay, full time",Illustrative
+Australia,AUD,Care worker,5322,39000,64500,"Annual gross pay, full time",Illustrative
+Australia,AUD,Carpenter,7115,52000,103500,"Annual gross pay, full time",Illustrative
+Australia,AUD,Chef,3434,43000,108000,"Annual gross pay, full time",Illustrative
+Australia,AUD,Civil engineer,2142,64500,162000,"Annual gross pay, full time",Illustrative
+Australia,AUD,Cleaner,9112,34500,56000,"Annual gross pay, full time",Illustrative
+Australia,AUD,Consultant,2421,75500,259000,"Annual gross pay, full time",Illustrative
+Australia,AUD,Copywriter,2641,52000,118500,"Annual gross pay, full time",Illustrative
+Australia,AUD,Customer service adviser,4222,41000,69000,"Annual gross pay, full time",Illustrative
+Australia,AUD,Data analyst,2511,60500,140000,"Annual gross pay, full time",Illustrative
+Australia,AUD,Data scientist,2511,86500,215500,"Annual gross pay, full time",Illustrative
+Australia,AUD,Delivery driver,8322,39000,73500,"Annual gross pay, full time",Illustrative
+Australia,AUD,Dentist,2261,108000,302000,"Annual gross pay, full time",Illustrative
+Australia,AUD,Designer,2166,54000,140000,"Annual gross pay, full time",Illustrative
+Australia,AUD,Doctor,2211,86500,323500,"Annual gross pay, full time",Illustrative
+Australia,AUD,Electrician,7411,56000,118500,"Annual gross pay, full time",Illustrative
+Australia,AUD,Engineer,2149,64500,172500,"Annual gross pay, full time",Illustrative
+Australia,AUD,English language teacher,2353,30000,86500,"Annual gross pay, full time",Illustrative
+Australia,AUD,Events coordinator,3332,47500,90500,"Annual gross pay, full time",Illustrative
+Australia,AUD,Farm worker,9211,34500,64500,"Annual gross pay, full time",Illustrative
+Australia,AUD,Financial analyst,2413,75500,215500,"Annual gross pay, full time",Illustrative
+Australia,AUD,Fitness instructor,3423,34500,86500,"Annual gross pay, full time",Illustrative
+Australia,AUD,Flight attendant,5111,43000,97000,"Annual gross pay, full time",Illustrative
+Australia,AUD,Hairdresser,5141,34500,75500,"Annual gross pay, full time",Illustrative
+Australia,AUD,Hotel receptionist,4224,39000,64500,"Annual gross pay, full time",Illustrative
+Australia,AUD,HR adviser,2423,56000,118500,"Annual gross pay, full time",Illustrative
+Australia,AUD,Investment banker,2412,129500,539000,"Annual gross pay, full time",Illustrative
+Australia,AUD,IT support technician,3512,47500,97000,"Annual gross pay, full time",Illustrative
+Australia,AUD,Journalist,2642,47500,129500,"Annual gross pay, full time",Illustrative
+Australia,AUD,Lawyer,2611,86500,345000,"Annual gross pay, full time",Illustrative
+Australia,AUD,Lecturer,2310,75500,172500,"Annual gross pay, full time",Illustrative
+Australia,AUD,Marketing manager,1221,69000,172500,"Annual gross pay, full time",Illustrative
+Australia,AUD,Marketing executive,2431,47500,86500,"Annual gross pay, full time",Illustrative
+Australia,AUD,Mechanic,7231,47500,97000,"Annual gross pay, full time",Illustrative
+Australia,AUD,Midwife,2222,60500,118500,"Annual gross pay, full time",Illustrative
+Australia,AUD,Musician,2652,21500,129500,"Annual gross pay, full time",Illustrative
+Australia,AUD,Nurse,2221,56000,118500,"Annual gross pay, full time",Illustrative
+Australia,AUD,Operations manager,1219,75500,194000,"Annual gross pay, full time",Illustrative
+Australia,AUD,Paramedic,3258,60500,108000,"Annual gross pay, full time",Illustrative
+Australia,AUD,Pharmacist,2262,82000,162000,"Annual gross pay, full time",Illustrative
+Australia,AUD,Photographer,3431,32500,108000,"Annual gross pay, full time",Illustrative
+Australia,AUD,Physiotherapist,2264,60500,129500,"Annual gross pay, full time",Illustrative
+Australia,AUD,Pilot,3153,108000,388000,"Annual gross pay, full time",Illustrative
+Australia,AUD,Plumber,7126,56000,118500,"Annual gross pay, full time",Illustrative
+Australia,AUD,Product manager,1219,97000,237500,"Annual gross pay, full time",Illustrative
+Australia,AUD,Project manager,1219,75500,194000,"Annual gross pay, full time",Illustrative
+Australia,AUD,Recruitment consultant,3333,52000,151000,"Annual gross pay, full time",Illustrative
+Australia,AUD,Research scientist,2131,64500,151000,"Annual gross pay, full time",Illustrative
+Australia,AUD,Restaurant manager,1412,54000,103500,"Annual gross pay, full time",Illustrative
+Australia,AUD,Retail assistant,5223,36500,58000,"Annual gross pay, full time",Illustrative
+Australia,AUD,Sales executive,3322,52000,151000,"Annual gross pay, full time",Illustrative
+Australia,AUD,Secondary school teacher,2330,60500,129500,"Annual gross pay, full time",Illustrative
+Australia,AUD,Primary school teacher,2341,56000,118500,"Annual gross pay, full time",Illustrative
+Australia,AUD,Security guard,5414,41000,69000,"Annual gross pay, full time",Illustrative
+Australia,AUD,Ski instructor,3423,26000,75500,"Annual gross pay, full time",Illustrative
+Australia,AUD,Social worker,2635,60500,108000,"Annual gross pay, full time",Illustrative
+Australia,AUD,Software developer,2512,64500,194000,"Annual gross pay, full time",Illustrative
+Australia,AUD,Teaching assistant,5312,32500,56000,"Annual gross pay, full time",Illustrative
+Australia,AUD,Tour guide,5113,30000,69000,"Annual gross pay, full time",Illustrative
+Australia,AUD,Translator,2643,43000,108000,"Annual gross pay, full time",Illustrative
+Australia,AUD,Veterinary surgeon,2250,75500,183500,"Annual gross pay, full time",Illustrative
+Australia,AUD,Waiter or waitress,5131,34500,60500,"Annual gross pay, full time",Illustrative
+Australia,AUD,Warehouse operative,9333,41000,64500,"Annual gross pay, full time",Illustrative
+Australia,AUD,Youth worker,3412,43000,75500,"Annual gross pay, full time",Illustrative
+Canada,CAD,Accountant,2411,54500,136500,"Annual gross pay, full time",Illustrative
+Canada,CAD,Actor,2655,22000,109000,"Annual gross pay, full time",Illustrative
+Canada,CAD,Administrator,4110,36500,63500,"Annual gross pay, full time",Illustrative
+Canada,CAD,Architect,2161,58000,145500,"Annual gross pay, full time",Illustrative
+Canada,CAD,Au pair,5311,14500,36500,"Annual gross pay, full time",Illustrative
+Canada,CAD,Barista,5132,31000,49000,"Annual gross pay, full time",Illustrative
+Canada,CAD,Bartender,5132,31000,54500,"Annual gross pay, full time",Illustrative
+Canada,CAD,Biomedical scientist,2131,51000,109000,"Annual gross pay, full time",Illustrative
+Canada,CAD,Bookkeeper,4311,40000,72500,"Annual gross pay, full time",Illustrative
+Canada,CAD,Bricklayer,7112,45500,91000,"Annual gross pay, full time",Illustrative
+Canada,CAD,Business analyst,2421,63500,145500,"Annual gross pay, full time",Illustrative
+Canada,CAD,Care worker,5322,32500,54500,"Annual gross pay, full time",Illustrative
+Canada,CAD,Carpenter,7115,43500,87500,"Annual gross pay, full time",Illustrative
+Canada,CAD,Chef,3434,36500,91000,"Annual gross pay, full time",Illustrative
+Canada,CAD,Civil engineer,2142,54500,136500,"Annual gross pay, full time",Illustrative
+Canada,CAD,Cleaner,9112,29000,47500,"Annual gross pay, full time",Illustrative
+Canada,CAD,Consultant,2421,63500,218000,"Annual gross pay, full time",Illustrative
+Canada,CAD,Copywriter,2641,43500,100000,"Annual gross pay, full time",Illustrative
+Canada,CAD,Customer service adviser,4222,34500,58000,"Annual gross pay, full time",Illustrative
+Canada,CAD,Data analyst,2511,51000,118000,"Annual gross pay, full time",Illustrative
+Canada,CAD,Data scientist,2511,72500,182000,"Annual gross pay, full time",Illustrative
+Canada,CAD,Delivery driver,8322,32500,62000,"Annual gross pay, full time",Illustrative
+Canada,CAD,Dentist,2261,91000,254500,"Annual gross pay, full time",Illustrative
+Canada,CAD,Designer,2166,45500,118000,"Annual gross pay, full time",Illustrative
+Canada,CAD,Doctor,2211,72500,272500,"Annual gross pay, full time",Illustrative
+Canada,CAD,Electrician,7411,47500,100000,"Annual gross pay, full time",Illustrative
+Canada,CAD,Engineer,2149,54500,145500,"Annual gross pay, full time",Illustrative
+Canada,CAD,English language teacher,2353,25500,72500,"Annual gross pay, full time",Illustrative
+Canada,CAD,Events coordinator,3332,40000,76500,"Annual gross pay, full time",Illustrative
+Canada,CAD,Farm worker,9211,29000,54500,"Annual gross pay, full time",Illustrative
+Canada,CAD,Financial analyst,2413,63500,182000,"Annual gross pay, full time",Illustrative
+Canada,CAD,Fitness instructor,3423,29000,72500,"Annual gross pay, full time",Illustrative
+Canada,CAD,Flight attendant,5111,36500,82000,"Annual gross pay, full time",Illustrative
+Canada,CAD,Hairdresser,5141,29000,63500,"Annual gross pay, full time",Illustrative
+Canada,CAD,Hotel receptionist,4224,32500,54500,"Annual gross pay, full time",Illustrative
+Canada,CAD,HR adviser,2423,47500,100000,"Annual gross pay, full time",Illustrative
+Canada,CAD,Investment banker,2412,109000,454500,"Annual gross pay, full time",Illustrative
+Canada,CAD,IT support technician,3512,40000,82000,"Annual gross pay, full time",Illustrative
+Canada,CAD,Journalist,2642,40000,109000,"Annual gross pay, full time",Illustrative
+Canada,CAD,Lawyer,2611,72500,291000,"Annual gross pay, full time",Illustrative
+Canada,CAD,Lecturer,2310,63500,145500,"Annual gross pay, full time",Illustrative
+Canada,CAD,Marketing manager,1221,58000,145500,"Annual gross pay, full time",Illustrative
+Canada,CAD,Marketing executive,2431,40000,72500,"Annual gross pay, full time",Illustrative
+Canada,CAD,Mechanic,7231,40000,82000,"Annual gross pay, full time",Illustrative
+Canada,CAD,Midwife,2222,51000,100000,"Annual gross pay, full time",Illustrative
+Canada,CAD,Musician,2652,18000,109000,"Annual gross pay, full time",Illustrative
+Canada,CAD,Nurse,2221,47500,100000,"Annual gross pay, full time",Illustrative
+Canada,CAD,Operations manager,1219,63500,163500,"Annual gross pay, full time",Illustrative
+Canada,CAD,Paramedic,3258,51000,91000,"Annual gross pay, full time",Illustrative
+Canada,CAD,Pharmacist,2262,69000,136500,"Annual gross pay, full time",Illustrative
+Canada,CAD,Photographer,3431,27500,91000,"Annual gross pay, full time",Illustrative
+Canada,CAD,Physiotherapist,2264,51000,109000,"Annual gross pay, full time",Illustrative
+Canada,CAD,Pilot,3153,91000,327500,"Annual gross pay, full time",Illustrative
+Canada,CAD,Plumber,7126,47500,100000,"Annual gross pay, full time",Illustrative
+Canada,CAD,Product manager,1219,82000,200000,"Annual gross pay, full time",Illustrative
+Canada,CAD,Project manager,1219,63500,163500,"Annual gross pay, full time",Illustrative
+Canada,CAD,Recruitment consultant,3333,43500,127500,"Annual gross pay, full time",Illustrative
+Canada,CAD,Research scientist,2131,54500,127500,"Annual gross pay, full time",Illustrative
+Canada,CAD,Restaurant manager,1412,45500,87500,"Annual gross pay, full time",Illustrative
+Canada,CAD,Retail assistant,5223,31000,49000,"Annual gross pay, full time",Illustrative
+Canada,CAD,Sales executive,3322,43500,127500,"Annual gross pay, full time",Illustrative
+Canada,CAD,Secondary school teacher,2330,51000,109000,"Annual gross pay, full time",Illustrative
+Canada,CAD,Primary school teacher,2341,47500,100000,"Annual gross pay, full time",Illustrative
+Canada,CAD,Security guard,5414,34500,58000,"Annual gross pay, full time",Illustrative
+Canada,CAD,Ski instructor,3423,22000,63500,"Annual gross pay, full time",Illustrative
+Canada,CAD,Social worker,2635,51000,91000,"Annual gross pay, full time",Illustrative
+Canada,CAD,Software developer,2512,54500,163500,"Annual gross pay, full time",Illustrative
+Canada,CAD,Teaching assistant,5312,27500,47500,"Annual gross pay, full time",Illustrative
+Canada,CAD,Tour guide,5113,25500,58000,"Annual gross pay, full time",Illustrative
+Canada,CAD,Translator,2643,36500,91000,"Annual gross pay, full time",Illustrative
+Canada,CAD,Veterinary surgeon,2250,63500,154500,"Annual gross pay, full time",Illustrative
+Canada,CAD,Waiter or waitress,5131,29000,51000,"Annual gross pay, full time",Illustrative
+Canada,CAD,Warehouse operative,9333,34500,54500,"Annual gross pay, full time",Illustrative
+Canada,CAD,Youth worker,3412,36500,63500,"Annual gross pay, full time",Illustrative
+Germany,EUR,Accountant,2411,34500,86000,"Annual gross pay, full time",Illustrative
+Germany,EUR,Actor,2655,14000,69000,"Annual gross pay, full time",Illustrative
+Germany,EUR,Administrator,4110,23000,40000,"Annual gross pay, full time",Illustrative
+Germany,EUR,Architect,2161,37000,92000,"Annual gross pay, full time",Illustrative
+Germany,EUR,Barista,5132,19500,31000,"Annual gross pay, full time",Illustrative
+Germany,EUR,Bartender,5132,19500,34500,"Annual gross pay, full time",Illustrative
+Germany,EUR,Biomedical scientist,2131,32000,69000,"Annual gross pay, full time",Illustrative
+Germany,EUR,Bookkeeper,4311,25500,46000,"Annual gross pay, full time",Illustrative
+Germany,EUR,Bricklayer,7112,28500,57500,"Annual gross pay, full time",Illustrative
+Germany,EUR,Business analyst,2421,40000,92000,"Annual gross pay, full time",Illustrative
+Germany,EUR,Care worker,5322,20500,34500,"Annual gross pay, full time",Illustrative
+Germany,EUR,Carpenter,7115,27500,55000,"Annual gross pay, full time",Illustrative
+Germany,EUR,Chef,3434,23000,57500,"Annual gross pay, full time",Illustrative
+Germany,EUR,Civil engineer,2142,34500,86000,"Annual gross pay, full time",Illustrative
+Germany,EUR,Cleaner,9112,18500,30000,"Annual gross pay, full time",Illustrative
+Germany,EUR,Consultant,2421,40000,138000,"Annual gross pay, full time",Illustrative
+Germany,EUR,Copywriter,2641,27500,63000,"Annual gross pay, full time",Illustrative
+Germany,EUR,Customer service adviser,4222,22000,37000,"Annual gross pay, full time",Illustrative
+Germany,EUR,Data analyst,2511,32000,74500,"Annual gross pay, full time",Illustrative
+Germany,EUR,Data scientist,2511,46000,115000,"Annual gross pay, full time",Illustrative
+Germany,EUR,Delivery driver,8322,20500,39000,"Annual gross pay, full time",Illustrative
+Germany,EUR,Dentist,2261,57500,161000,"Annual gross pay, full time",Illustrative
+Germany,EUR,Designer,2166,28500,74500,"Annual gross pay, full time",Illustrative
+Germany,EUR,Doctor,2211,46000,172500,"Annual gross pay, full time",Illustrative
+Germany,EUR,Electrician,7411,30000,63000,"Annual gross pay, full time",Illustrative
+Germany,EUR,Engineer,2149,34500,92000,"Annual gross pay, full time",Illustrative
+Germany,EUR,English language teacher,2353,16000,46000,"Annual gross pay, full time",Illustrative
+Germany,EUR,Events coordinator,3332,25500,48500,"Annual gross pay, full time",Illustrative
+Germany,EUR,Farm worker,9211,18500,34500,"Annual gross pay, full time",Illustrative
+Germany,EUR,Financial analyst,2413,40000,115000,"Annual gross pay, full time",Illustrative
+Germany,EUR,Fitness instructor,3423,18500,46000,"Annual gross pay, full time",Illustrative
+Germany,EUR,Flight attendant,5111,23000,51500,"Annual gross pay, full time",Illustrative
+Germany,EUR,Hairdresser,5141,18500,40000,"Annual gross pay, full time",Illustrative
+Germany,EUR,Hotel receptionist,4224,20500,34500,"Annual gross pay, full time",Illustrative
+Germany,EUR,HR adviser,2423,30000,63000,"Annual gross pay, full time",Illustrative
+Germany,EUR,Investment banker,2412,69000,287500,"Annual gross pay, full time",Illustrative
+Germany,EUR,IT support technician,3512,25500,51500,"Annual gross pay, full time",Illustrative
+Germany,EUR,Journalist,2642,25500,69000,"Annual gross pay, full time",Illustrative
+Germany,EUR,Lawyer,2611,46000,184000,"Annual gross pay, full time",Illustrative
+Germany,EUR,Lecturer,2310,40000,92000,"Annual gross pay, full time",Illustrative
+Germany,EUR,Marketing manager,1221,37000,92000,"Annual gross pay, full time",Illustrative
+Germany,EUR,Marketing executive,2431,25500,46000,"Annual gross pay, full time",Illustrative
+Germany,EUR,Mechanic,7231,25500,51500,"Annual gross pay, full time",Illustrative
+Germany,EUR,Midwife,2222,32000,63000,"Annual gross pay, full time",Illustrative
+Germany,EUR,Musician,2652,11500,69000,"Annual gross pay, full time",Illustrative
+Germany,EUR,Nurse,2221,30000,63000,"Annual gross pay, full time",Illustrative
+Germany,EUR,Operations manager,1219,40000,103500,"Annual gross pay, full time",Illustrative
+Germany,EUR,Paramedic,3258,32000,57500,"Annual gross pay, full time",Illustrative
+Germany,EUR,Pharmacist,2262,43500,86000,"Annual gross pay, full time",Illustrative
+Germany,EUR,Photographer,3431,17000,57500,"Annual gross pay, full time",Illustrative
+Germany,EUR,Physiotherapist,2264,32000,69000,"Annual gross pay, full time",Illustrative
+Germany,EUR,Pilot,3153,57500,207000,"Annual gross pay, full time",Illustrative
+Germany,EUR,Plumber,7126,30000,63000,"Annual gross pay, full time",Illustrative
+Germany,EUR,Product manager,1219,51500,126500,"Annual gross pay, full time",Illustrative
+Germany,EUR,Project manager,1219,40000,103500,"Annual gross pay, full time",Illustrative
+Germany,EUR,Recruitment consultant,3333,27500,80500,"Annual gross pay, full time",Illustrative
+Germany,EUR,Research scientist,2131,34500,80500,"Annual gross pay, full time",Illustrative
+Germany,EUR,Restaurant manager,1412,28500,55000,"Annual gross pay, full time",Illustrative
+Germany,EUR,Retail assistant,5223,19500,31000,"Annual gross pay, full time",Illustrative
+Germany,EUR,Sales executive,3322,27500,80500,"Annual gross pay, full time",Illustrative
+Germany,EUR,Secondary school teacher,2330,32000,69000,"Annual gross pay, full time",Illustrative
+Germany,EUR,Primary school teacher,2341,30000,63000,"Annual gross pay, full time",Illustrative
+Germany,EUR,Security guard,5414,22000,37000,"Annual gross pay, full time",Illustrative
+Germany,EUR,Ski instructor,3423,14000,40000,"Annual gross pay, full time",Illustrative
+Germany,EUR,Social worker,2635,32000,57500,"Annual gross pay, full time",Illustrative
+Germany,EUR,Software developer,2512,34500,103500,"Annual gross pay, full time",Illustrative
+Germany,EUR,Teaching assistant,5312,17000,30000,"Annual gross pay, full time",Illustrative
+Germany,EUR,Tour guide,5113,16000,37000,"Annual gross pay, full time",Illustrative
+Germany,EUR,Translator,2643,23000,57500,"Annual gross pay, full time",Illustrative
+Germany,EUR,Veterinary surgeon,2250,40000,97500,"Annual gross pay, full time",Illustrative
+Germany,EUR,Waiter or waitress,5131,18500,32000,"Annual gross pay, full time",Illustrative
+Germany,EUR,Warehouse operative,9333,22000,34500,"Annual gross pay, full time",Illustrative
+Germany,EUR,Youth worker,3412,23000,40000,"Annual gross pay, full time",Illustrative
+United Arab Emirates,AED,Accountant,2411,128500,321500,"Annual gross pay, full time",Illustrative
+United Arab Emirates,AED,Actor,2655,51500,257000,"Annual gross pay, full time",Illustrative
+United Arab Emirates,AED,Administrator,4110,85500,150000,"Annual gross pay, full time",Illustrative
+United Arab Emirates,AED,Architect,2161,137000,343000,"Annual gross pay, full time",Illustrative
+United Arab Emirates,AED,Barista,5132,73000,115500,"Annual gross pay, full time",Illustrative
+United Arab Emirates,AED,Bartender,5132,73000,128500,"Annual gross pay, full time",Illustrative
+United Arab Emirates,AED,Biomedical scientist,2131,120000,257000,"Annual gross pay, full time",Illustrative
+United Arab Emirates,AED,Bookkeeper,4311,94500,171500,"Annual gross pay, full time",Illustrative
+United Arab Emirates,AED,Bricklayer,7112,107000,214500,"Annual gross pay, full time",Illustrative
+United Arab Emirates,AED,Business analyst,2421,150000,343000,"Annual gross pay, full time",Illustrative
+United Arab Emirates,AED,Care worker,5322,77000,128500,"Annual gross pay, full time",Illustrative
+United Arab Emirates,AED,Carpenter,7115,103000,205500,"Annual gross pay, full time",Illustrative
+United Arab Emirates,AED,Chef,3434,85500,214500,"Annual gross pay, full time",Illustrative
+United Arab Emirates,AED,Civil engineer,2142,128500,321500,"Annual gross pay, full time",Illustrative
+United Arab Emirates,AED,Cleaner,9112,68500,111500,"Annual gross pay, full time",Illustrative
+United Arab Emirates,AED,Consultant,2421,150000,514500,"Annual gross pay, full time",Illustrative
+United Arab Emirates,AED,Copywriter,2641,103000,235500,"Annual gross pay, full time",Illustrative
+United Arab Emirates,AED,Customer service adviser,4222,81500,137000,"Annual gross pay, full time",Illustrative
+United Arab Emirates,AED,Data analyst,2511,120000,278500,"Annual gross pay, full time",Illustrative
+United Arab Emirates,AED,Data scientist,2511,171500,428500,"Annual gross pay, full time",Illustrative
+United Arab Emirates,AED,Delivery driver,8322,77000,145500,"Annual gross pay, full time",Illustrative
+United Arab Emirates,AED,Dentist,2261,214500,600000,"Annual gross pay, full time",Illustrative
+United Arab Emirates,AED,Designer,2166,107000,278500,"Annual gross pay, full time",Illustrative
+United Arab Emirates,AED,Doctor,2211,171500,643000,"Annual gross pay, full time",Illustrative
+United Arab Emirates,AED,Electrician,7411,111500,235500,"Annual gross pay, full time",Illustrative
+United Arab Emirates,AED,Engineer,2149,128500,343000,"Annual gross pay, full time",Illustrative
+United Arab Emirates,AED,English language teacher,2353,60000,171500,"Annual gross pay, full time",Illustrative
+United Arab Emirates,AED,Events coordinator,3332,94500,180000,"Annual gross pay, full time",Illustrative
+United Arab Emirates,AED,Financial analyst,2413,150000,428500,"Annual gross pay, full time",Illustrative
+United Arab Emirates,AED,Fitness instructor,3423,68500,171500,"Annual gross pay, full time",Illustrative
+United Arab Emirates,AED,Flight attendant,5111,85500,193000,"Annual gross pay, full time",Illustrative
+United Arab Emirates,AED,Hairdresser,5141,68500,150000,"Annual gross pay, full time",Illustrative
+United Arab Emirates,AED,Hotel receptionist,4224,77000,128500,"Annual gross pay, full time",Illustrative
+United Arab Emirates,AED,HR adviser,2423,111500,235500,"Annual gross pay, full time",Illustrative
+United Arab Emirates,AED,Investment banker,2412,257000,1071500,"Annual gross pay, full time",Illustrative
+United Arab Emirates,AED,IT support technician,3512,94500,193000,"Annual gross pay, full time",Illustrative
+United Arab Emirates,AED,Journalist,2642,94500,257000,"Annual gross pay, full time",Illustrative
+United Arab Emirates,AED,Lawyer,2611,171500,685500,"Annual gross pay, full time",Illustrative
+United Arab Emirates,AED,Lecturer,2310,150000,343000,"Annual gross pay, full time",Illustrative
+United Arab Emirates,AED,Marketing manager,1221,137000,343000,"Annual gross pay, full time",Illustrative
+United Arab Emirates,AED,Marketing executive,2431,94500,171500,"Annual gross pay, full time",Illustrative
+United Arab Emirates,AED,Mechanic,7231,94500,193000,"Annual gross pay, full time",Illustrative
+United Arab Emirates,AED,Midwife,2222,120000,235500,"Annual gross pay, full time",Illustrative
+United Arab Emirates,AED,Musician,2652,43000,257000,"Annual gross pay, full time",Illustrative
+United Arab Emirates,AED,Nurse,2221,111500,235500,"Annual gross pay, full time",Illustrative
+United Arab Emirates,AED,Operations manager,1219,150000,385500,"Annual gross pay, full time",Illustrative
+United Arab Emirates,AED,Paramedic,3258,120000,214500,"Annual gross pay, full time",Illustrative
+United Arab Emirates,AED,Pharmacist,2262,163000,321500,"Annual gross pay, full time",Illustrative
+United Arab Emirates,AED,Photographer,3431,64500,214500,"Annual gross pay, full time",Illustrative
+United Arab Emirates,AED,Physiotherapist,2264,120000,257000,"Annual gross pay, full time",Illustrative
+United Arab Emirates,AED,Pilot,3153,214500,771500,"Annual gross pay, full time",Illustrative
+United Arab Emirates,AED,Plumber,7126,111500,235500,"Annual gross pay, full time",Illustrative
+United Arab Emirates,AED,Product manager,1219,193000,471500,"Annual gross pay, full time",Illustrative
+United Arab Emirates,AED,Project manager,1219,150000,385500,"Annual gross pay, full time",Illustrative
+United Arab Emirates,AED,Recruitment consultant,3333,103000,300000,"Annual gross pay, full time",Illustrative
+United Arab Emirates,AED,Research scientist,2131,128500,300000,"Annual gross pay, full time",Illustrative
+United Arab Emirates,AED,Restaurant manager,1412,107000,205500,"Annual gross pay, full time",Illustrative
+United Arab Emirates,AED,Retail assistant,5223,73000,115500,"Annual gross pay, full time",Illustrative
+United Arab Emirates,AED,Sales executive,3322,103000,300000,"Annual gross pay, full time",Illustrative
+United Arab Emirates,AED,Secondary school teacher,2330,120000,257000,"Annual gross pay, full time",Illustrative
+United Arab Emirates,AED,Primary school teacher,2341,111500,235500,"Annual gross pay, full time",Illustrative
+United Arab Emirates,AED,Security guard,5414,81500,137000,"Annual gross pay, full time",Illustrative
+United Arab Emirates,AED,Social worker,2635,120000,214500,"Annual gross pay, full time",Illustrative
+United Arab Emirates,AED,Software developer,2512,128500,385500,"Annual gross pay, full time",Illustrative
+United Arab Emirates,AED,Teaching assistant,5312,64500,111500,"Annual gross pay, full time",Illustrative
+United Arab Emirates,AED,Tour guide,5113,60000,137000,"Annual gross pay, full time",Illustrative
+United Arab Emirates,AED,Translator,2643,85500,214500,"Annual gross pay, full time",Illustrative
+United Arab Emirates,AED,Veterinary surgeon,2250,150000,364500,"Annual gross pay, full time",Illustrative
+United Arab Emirates,AED,Waiter or waitress,5131,68500,120000,"Annual gross pay, full time",Illustrative
+United Arab Emirates,AED,Warehouse operative,9333,81500,128500,"Annual gross pay, full time",Illustrative
+United Arab Emirates,AED,Youth worker,3412,85500,150000,"Annual gross pay, full time",Illustrative
+United States,USD,Accountant,2411,47500,118500,"Annual gross pay, full time",Illustrative
+United States,USD,Actor,2655,19000,94500,"Annual gross pay, full time",Illustrative
+United States,USD,Administrator,4110,31500,55500,"Annual gross pay, full time",Illustrative
+United States,USD,Architect,2161,50500,126500,"Annual gross pay, full time",Illustrative
+United States,USD,Au pair,5311,12500,31500,"Annual gross pay, full time",Illustrative
+United States,USD,Barista,5132,27000,42500,"Annual gross pay, full time",Illustrative
+United States,USD,Bartender,5132,27000,47500,"Annual gross pay, full time",Illustrative
+United States,USD,Biomedical scientist,2131,44000,94500,"Annual gross pay, full time",Illustrative
+United States,USD,Bookkeeper,4311,34500,63000,"Annual gross pay, full time",Illustrative
+United States,USD,Bricklayer,7112,39500,79000,"Annual gross pay, full time",Illustrative
+United States,USD,Business analyst,2421,55500,126500,"Annual gross pay, full time",Illustrative
+United States,USD,Care worker,5322,28500,47500,"Annual gross pay, full time",Illustrative
+United States,USD,Carpenter,7115,38000,76000,"Annual gross pay, full time",Illustrative
+United States,USD,Chef,3434,31500,79000,"Annual gross pay, full time",Illustrative
+United States,USD,Civil engineer,2142,47500,118500,"Annual gross pay, full time",Illustrative
+United States,USD,Cleaner,9112,25500,41000,"Annual gross pay, full time",Illustrative
+United States,USD,Consultant,2421,55500,189500,"Annual gross pay, full time",Illustrative
+United States,USD,Copywriter,2641,38000,87000,"Annual gross pay, full time",Illustrative
+United States,USD,Customer service adviser,4222,30000,50500,"Annual gross pay, full time",Illustrative
+United States,USD,Data analyst,2511,44000,102500,"Annual gross pay, full time",Illustrative
+United States,USD,Data scientist,2511,63000,158000,"Annual gross pay, full time",Illustrative
+United States,USD,Delivery driver,8322,28500,53500,"Annual gross pay, full time",Illustrative
+United States,USD,Dentist,2261,79000,221000,"Annual gross pay, full time",Illustrative
+United States,USD,Designer,2166,39500,102500,"Annual gross pay, full time",Illustrative
+United States,USD,Doctor,2211,63000,237000,"Annual gross pay, full time",Illustrative
+United States,USD,Electrician,7411,41000,87000,"Annual gross pay, full time",Illustrative
+United States,USD,Engineer,2149,47500,126500,"Annual gross pay, full time",Illustrative
+United States,USD,English language teacher,2353,22000,63000,"Annual gross pay, full time",Illustrative
+United States,USD,Events coordinator,3332,34500,66500,"Annual gross pay, full time",Illustrative
+United States,USD,Farm worker,9211,25500,47500,"Annual gross pay, full time",Illustrative
+United States,USD,Financial analyst,2413,55500,158000,"Annual gross pay, full time",Illustrative
+United States,USD,Fitness instructor,3423,25500,63000,"Annual gross pay, full time",Illustrative
+United States,USD,Flight attendant,5111,31500,71000,"Annual gross pay, full time",Illustrative
+United States,USD,Hairdresser,5141,25500,55500,"Annual gross pay, full time",Illustrative
+United States,USD,Hotel receptionist,4224,28500,47500,"Annual gross pay, full time",Illustrative
+United States,USD,HR adviser,2423,41000,87000,"Annual gross pay, full time",Illustrative
+United States,USD,Investment banker,2412,94500,394500,"Annual gross pay, full time",Illustrative
+United States,USD,IT support technician,3512,34500,71000,"Annual gross pay, full time",Illustrative
+United States,USD,Journalist,2642,34500,94500,"Annual gross pay, full time",Illustrative
+United States,USD,Lawyer,2611,63000,252500,"Annual gross pay, full time",Illustrative
+United States,USD,Lecturer,2310,55500,126500,"Annual gross pay, full time",Illustrative
+United States,USD,Marketing manager,1221,50500,126500,"Annual gross pay, full time",Illustrative
+United States,USD,Marketing executive,2431,34500,63000,"Annual gross pay, full time",Illustrative
+United States,USD,Mechanic,7231,34500,71000,"Annual gross pay, full time",Illustrative
+United States,USD,Midwife,2222,44000,87000,"Annual gross pay, full time",Illustrative
+United States,USD,Musician,2652,16000,94500,"Annual gross pay, full time",Illustrative
+United States,USD,Nurse,2221,41000,87000,"Annual gross pay, full time",Illustrative
+United States,USD,Operations manager,1219,55500,142000,"Annual gross pay, full time",Illustrative
+United States,USD,Paramedic,3258,44000,79000,"Annual gross pay, full time",Illustrative
+United States,USD,Pharmacist,2262,60000,118500,"Annual gross pay, full time",Illustrative
+United States,USD,Photographer,3431,23500,79000,"Annual gross pay, full time",Illustrative
+United States,USD,Physiotherapist,2264,44000,94500,"Annual gross pay, full time",Illustrative
+United States,USD,Pilot,3153,79000,284000,"Annual gross pay, full time",Illustrative
+United States,USD,Plumber,7126,41000,87000,"Annual gross pay, full time",Illustrative
+United States,USD,Product manager,1219,71000,173500,"Annual gross pay, full time",Illustrative
+United States,USD,Project manager,1219,55500,142000,"Annual gross pay, full time",Illustrative
+United States,USD,Recruitment consultant,3333,38000,110500,"Annual gross pay, full time",Illustrative
+United States,USD,Research scientist,2131,47500,110500,"Annual gross pay, full time",Illustrative
+United States,USD,Restaurant manager,1412,39500,76000,"Annual gross pay, full time",Illustrative
+United States,USD,Retail assistant,5223,27000,42500,"Annual gross pay, full time",Illustrative
+United States,USD,Sales executive,3322,38000,110500,"Annual gross pay, full time",Illustrative
+United States,USD,Secondary school teacher,2330,44000,94500,"Annual gross pay, full time",Illustrative
+United States,USD,Primary school teacher,2341,41000,87000,"Annual gross pay, full time",Illustrative
+United States,USD,Security guard,5414,30000,50500,"Annual gross pay, full time",Illustrative
+United States,USD,Ski instructor,3423,19000,55500,"Annual gross pay, full time",Illustrative
+United States,USD,Social worker,2635,44000,79000,"Annual gross pay, full time",Illustrative
+United States,USD,Software developer,2512,47500,142000,"Annual gross pay, full time",Illustrative
+United States,USD,Teaching assistant,5312,23500,41000,"Annual gross pay, full time",Illustrative
+United States,USD,Tour guide,5113,22000,50500,"Annual gross pay, full time",Illustrative
+United States,USD,Translator,2643,31500,79000,"Annual gross pay, full time",Illustrative
+United States,USD,Veterinary surgeon,2250,55500,134000,"Annual gross pay, full time",Illustrative
+United States,USD,Waiter or waitress,5131,25500,44000,"Annual gross pay, full time",Illustrative
+United States,USD,Warehouse operative,9333,30000,47500,"Annual gross pay, full time",Illustrative
+United States,USD,Youth worker,3412,31500,55500,"Annual gross pay, full time",Illustrative

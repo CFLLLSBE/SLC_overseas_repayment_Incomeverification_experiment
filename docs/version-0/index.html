@@ -1,0 +1,549 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Overseas Repayment Prototype</title>
+<style>
+  :root {
+    --text: #0b0c0c; --secondary: #505a5f; --link: #1d70b8; --link-hover: #003078;
+    --focus: #ffdd00; --error: #d4351c; --green: #00703c; --border: #b1b4b6;
+    --light: #f3f2f1; --blue: #1d70b8;
+  }
+  * { box-sizing: border-box; }
+  html { background: var(--light); }
+  body { margin: 0; background: #fff; color: var(--text); font-family: Arial, Helvetica, sans-serif;
+    font-size: 16px; line-height: 1.25; -webkit-font-smoothing: antialiased; }
+  @media (min-width: 641px) { body { font-size: 19px; line-height: 1.3158; } }
+  a { color: var(--link); text-decoration-thickness: max(1px, .0625rem); text-underline-offset: .15em; }
+  a:hover { color: var(--link-hover); text-decoration-thickness: max(3px, .1875rem); }
+  a:focus, summary:focus { outline: 3px solid transparent; color: var(--text); background: var(--focus);
+    box-shadow: 0 -2px var(--focus), 0 4px var(--text); text-decoration: none; }
+  .skip { position: absolute; left: -9999px; padding: 10px 15px; }
+  .skip:focus { position: static; display: block; }
+  .container { max-width: 960px; margin: 0 15px; }
+  @media (min-width: 641px) { .container { margin: 0 30px; } }
+  @media (min-width: 1020px) { .container { margin: 0 auto; } }
+
+  header.hdr { background: var(--text); border-bottom: 10px solid var(--blue); color: #fff; }
+  header.hdr .container { padding: 12px 0; display: flex; flex-wrap: wrap; gap: 6px 20px; align-items: baseline; }
+  .hdr-org { font-weight: 700; font-size: 1.15em; }
+  .hdr-service { font-weight: 700; font-size: .95em; }
+  .phase { padding: 10px 0; border-bottom: 1px solid var(--border); font-size: 16px; display: flex; gap: 10px; align-items: baseline; }
+  .tag { display: inline-block; background: #bbd4ea; color: #0c2d4a; padding: 2px 8px 3px; font-size: 16px; white-space: nowrap; }
+  main { padding: 20px 0 40px; }
+  @media (min-width: 641px) { main { padding: 30px 0 60px; } }
+  .two-thirds { max-width: 630px; }
+  footer { background: var(--light); border-top: 1px solid var(--border); padding: 25px 0 40px; font-size: 16px; color: var(--secondary); }
+
+  h1, .h-l { font-size: 24px; line-height: 1.04; font-weight: 700; margin: 0 0 20px; }
+  h2, .h-m { font-size: 18px; line-height: 1.11; font-weight: 700; margin: 0 0 15px; }
+  @media (min-width: 641px) {
+    h1, .h-l { font-size: 36px; line-height: 1.11; margin-bottom: 30px; }
+    h2, .h-m { font-size: 24px; line-height: 1.25; margin-bottom: 20px; }
+  }
+  h1:focus { outline: none; }
+  p, ul.list { margin: 0 0 15px; }
+  @media (min-width: 641px) { p, ul.list { margin-bottom: 20px; } }
+  ul.list { padding-left: 20px; }
+  ul.list li { margin-bottom: 5px; }
+  .hint { color: var(--secondary); margin-bottom: 15px; }
+  .caption { color: var(--secondary); display: block; font-size: .95em; margin-bottom: 5px; }
+  .back { display: inline-block; position: relative; font-size: 16px; margin-bottom: 15px; padding-left: 14px; color: var(--text); }
+  .back::before { content: ""; position: absolute; left: 3px; top: 0; bottom: 0; margin: auto; width: 7px; height: 7px;
+    border: solid; border-width: 1px 0 0 1px; transform: rotate(-45deg); }
+
+  .form-group { margin-bottom: 20px; }
+  @media (min-width: 641px) { .form-group { margin-bottom: 30px; } }
+  .form-group.err { padding-left: 15px; border-left: 5px solid var(--error); }
+  fieldset { border: 0; padding: 0; margin: 0; min-width: 0; }
+  legend { padding: 0; margin-bottom: 15px; max-width: 100%; }
+  legend.h-m, label.h-m { margin-bottom: 10px; }
+  label { display: block; margin-bottom: 5px; }
+  label.strong { font-weight: 700; }
+  .err-msg { color: var(--error); font-weight: 700; margin: 0 0 15px; }
+  input[type=text], select { font: inherit; width: 100%; height: 40px; padding: 5px; border: 2px solid var(--text);
+    border-radius: 0; background: #fff; color: var(--text); appearance: none; -webkit-appearance: none; }
+  select { appearance: auto; -webkit-appearance: menulist; }
+  .err input[type=text], .err select { border-color: var(--error); }
+  input[type=text]:focus, select:focus { outline: 3px solid var(--focus); outline-offset: 0; box-shadow: inset 0 0 0 2px var(--text); }
+  .w-20 { max-width: 20.5em; } .w-10 { max-width: 11.5em; }
+
+  .radio { position: relative; display: flex; flex-wrap: wrap; margin-bottom: 10px; min-height: 40px; padding-left: 40px; }
+  .radio input { position: absolute; left: -2px; top: -2px; width: 44px; height: 44px; margin: 0; opacity: 0; cursor: pointer; z-index: 1; }
+  .radio label { padding: 7px 15px; margin: 0; cursor: pointer; touch-action: manipulation; }
+  .radio label::before { content: ""; position: absolute; left: 0; top: 0; width: 40px; height: 40px; border: 2px solid currentColor; border-radius: 50%; background: #fff; }
+  .radio label::after { content: ""; position: absolute; left: 10px; top: 10px; border: 10px solid currentColor; border-radius: 50%; opacity: 0; }
+  .radio input:checked + label::after { opacity: 1; }
+  .radio input:focus + label::before { border-width: 4px; outline: 3px solid transparent; box-shadow: 0 0 0 4px var(--focus); }
+  .radio .hint { flex-basis: 100%; padding: 0 15px; margin: 0 0 5px; }
+  .radios-inline { display: flex; flex-wrap: wrap; gap: 0 20px; }
+  .divider { margin: 5px 0 10px; width: 40px; text-align: center; }
+
+  .btn { font: inherit; display: inline-block; background: var(--green); color: #fff; border: 2px solid transparent; border-radius: 0;
+    padding: 8px 10px 7px; margin: 0 0 22px; box-shadow: 0 2px 0 #002d18; cursor: pointer; text-decoration: none; width: 100%; text-align: center; }
+  @media (min-width: 641px) { .btn { width: auto; margin-bottom: 32px; } }
+  .btn:hover { background: #005a30; color: #fff; }
+  .btn:active { top: 2px; position: relative; box-shadow: none; }
+  .btn:focus { border-color: var(--focus); outline: 3px solid transparent; box-shadow: inset 0 0 0 1px var(--focus); background: var(--focus); color: var(--text); box-shadow: 0 2px 0 var(--text); }
+  .btn.start { font-weight: 700; font-size: 1.15em; padding: 10px 14px; }
+
+  .err-sum { border: 5px solid var(--error); padding: 15px; margin-bottom: 30px; }
+  @media (min-width: 641px) { .err-sum { padding: 20px; } }
+  .err-sum:focus { outline: 3px solid var(--focus); }
+  .err-sum ul { list-style: none; margin: 0; padding: 0; }
+  .err-sum a { color: var(--error); font-weight: 700; }
+  .err-sum a:focus { color: var(--text); }
+
+  .warn { position: relative; padding: 10px 0; margin-bottom: 20px; display: flex; gap: 15px; align-items: flex-start; }
+  .warn-icon { flex: none; width: 35px; height: 35px; border-radius: 50%; background: var(--text); color: #fff; font-weight: 700; font-size: 30px; line-height: 35px; text-align: center; }
+  .warn-text { font-weight: 700; padding-top: 4px; }
+  .inset { border-left: 10px solid var(--border); padding: 15px; margin: 20px 0 30px; }
+  .inset > :last-child { margin-bottom: 0; }
+  .vh { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+
+  .banner { border: 5px solid var(--blue); background: var(--blue); margin-bottom: 30px; }
+  .banner-title { color: #fff; font-weight: 700; padding: 2px 15px 5px; margin: 0; font-size: 1em; }
+  .banner-body { background: #fff; padding: 15px; }
+  @media (min-width: 641px) { .banner-body { padding: 20px; } }
+  .banner-body > :last-child { margin-bottom: 0; }
+  .banner-heading { font-weight: 700; font-size: 1.2em; margin-bottom: 15px; }
+
+  dl.summary { margin: 0 0 30px; }
+  .row { border-bottom: 1px solid var(--border); padding: 10px 0; }
+  .row dt { font-weight: 700; margin-bottom: 5px; } .row dd { margin: 0 0 5px; overflow-wrap: anywhere; }
+  @media (min-width: 641px) {
+    .row { display: grid; grid-template-columns: 30% 1fr auto; gap: 20px; }
+    .row dt, .row dd { margin: 0; } .row dd.act { text-align: right; }
+    dl.no-act .row { grid-template-columns: 30% 1fr; }
+  }
+  .panel { background: var(--green); color: #fff; text-align: center; padding: 25px; margin-bottom: 30px; }
+  @media (min-width: 641px) { .panel { padding: 35px; } }
+  .panel h1 { font-size: 32px; margin-bottom: 20px; }
+  @media (min-width: 641px) { .panel h1 { font-size: 48px; } }
+  .panel div { font-size: 1.25em; }
+  details { margin-bottom: 20px; }
+  details summary { color: var(--link); cursor: pointer; text-decoration: underline; display: inline-block; }
+  details .d-body { border-left: 5px solid var(--border); padding: 15px 0 15px 20px; margin-top: 10px; }
+  details .d-body > :last-child { margin-bottom: 0; }
+
+  /* autocomplete */
+  .ac { position: relative; }
+  .ac ul { list-style: none; margin: 0; padding: 0; position: absolute; left: 0; right: 0; top: 100%; z-index: 10; background: #fff;
+    border: 2px solid var(--text); border-top: 0; max-height: 290px; overflow-y: auto; }
+  .ac li { padding: 8px 10px; border-bottom: 1px solid var(--border); cursor: pointer; }
+  .ac li:last-child { border-bottom: 0; }
+  .ac li[aria-selected=true], .ac li.opt:hover { background: var(--blue); color: #fff; }
+  .ac li.none { cursor: default; color: var(--secondary); background: var(--light); }
+
+  /* prototype-only design notes */
+  .note { border: 2px dashed #8f5fc7; background: #f7f2fc; padding: 12px 15px; margin-top: 40px; font-size: 16px; line-height: 1.4; }
+  .note summary { color: #4c2c92; font-weight: 700; text-decoration: none; }
+  .note summary:focus { color: var(--text); }
+  .note .d-body { border-left: 0; padding: 5px 0 0; }
+  .note ul { padding-left: 20px; margin: 8px 0; } .note li { margin-bottom: 6px; }
+</style>
+</head>
+<body>
+<a href="#main" class="skip">Skip to main content</a>
+<header class="hdr" role="banner">
+  <div class="container">
+    <span class="hdr-org">Student loan repayment</span>
+    <span class="hdr-service">Tell us about your work and income overseas</span>
+  </div>
+</header>
+<div class="container">
+  <div class="phase"><strong class="tag">Prototype</strong><span>This is a design prototype for testing – it is not a live service and nothing you enter is saved or sent.</span></div>
+  <main id="main" role="main"><div class="two-thirds" id="app"></div></main>
+</div>
+<footer role="contentinfo"><div class="container">Design prototype. Thresholds, exchange rates, salary ranges and repayment amounts are illustrative only.</div></footer>
+
+<script>
+/* ===================== Illustrative data ===================== */
+// [country, currency, price-level band (illustrative)]
+const COUNTRIES = [
+ ["Australia","AUD",1.1],["Austria","EUR",1],["Belgium","EUR",1],["Brazil","BRL",.5],["Canada","CAD",1],["China","CNY",.6],
+ ["Cyprus","EUR",.8],["Czechia","CZK",.7],["Denmark","DKK",1.2],["Egypt","EGP",.2],["Finland","EUR",1.1],["France","EUR",1],
+ ["Germany","EUR",1],["Ghana","GHS",.3],["Greece","EUR",.7],["Hong Kong","HKD",1],["India","INR",.3],["Indonesia","IDR",.3],
+ ["Ireland","EUR",1.1],["Israel","ILS",1.1],["Italy","EUR",.9],["Japan","JPY",.9],["Kenya","KES",.4],["Malaysia","MYR",.4],
+ ["Malta","EUR",.8],["Mexico","MXN",.5],["Netherlands","EUR",1.1],["New Zealand","NZD",1],["Nigeria","NGN",.3],["Norway","NOK",1.2],
+ ["Pakistan","PKR",.2],["Philippines","PHP",.3],["Poland","PLN",.6],["Portugal","EUR",.8],["Qatar","QAR",.9],["Saudi Arabia","SAR",.7],
+ ["Singapore","SGD",1.1],["South Africa","ZAR",.5],["South Korea","KRW",.9],["Spain","EUR",.8],["Sweden","SEK",1.1],["Switzerland","CHF",1.4],
+ ["Thailand","THB",.4],["Turkey","TRY",.4],["United Arab Emirates","AED",.9],["United States","USD",1.2],["Vietnam","VND",.3]
+];
+// currency: [name, GBP per 1 unit (illustrative)]
+const CUR = {GBP:["Pounds sterling",1],AUD:["Australian dollars",.51],EUR:["Euros",.87],BRL:["Brazilian reais",.14],CAD:["Canadian dollars",.55],
+ CNY:["Chinese yuan",.105],CZK:["Czech koruna",.036],DKK:["Danish kroner",.117],EGP:["Egyptian pounds",.016],GHS:["Ghanaian cedis",.07],
+ HKD:["Hong Kong dollars",.098],INR:["Indian rupees",.0086],IDR:["Indonesian rupiah",.000046],ILS:["Israeli shekels",.22],JPY:["Japanese yen",.005],
+ KES:["Kenyan shillings",.0059],MYR:["Malaysian ringgit",.18],MXN:["Mexican pesos",.041],NZD:["New Zealand dollars",.45],NGN:["Nigerian naira",.0005],
+ NOK:["Norwegian kroner",.075],PKR:["Pakistani rupees",.0027],PHP:["Philippine pesos",.013],PLN:["Polish zloty",.205],QAR:["Qatari riyals",.21],
+ SAR:["Saudi riyals",.2],SGD:["Singapore dollars",.58],ZAR:["South African rand",.043],KRW:["South Korean won",.00054],SEK:["Swedish kronor",.08],
+ CHF:["Swiss francs",.95],THB:["Thai baht",.023],TRY:["Turkish lira",.018],AED:["UAE dirhams",.21],USD:["US dollars",.76],VND:["Vietnamese dong",.00003]};
+// [job title, typical full-time low £k, high £k (UK-equivalent, illustrative), other words people search for]
+const JOBS = [
+ ["Accountant",30,75,"finance cpa bookkeeping"],["Actor",12,60,"performer"],["Administrator",20,35,"admin office clerk"],["Architect",32,80,""],
+ ["Au pair",8,20,"nanny childcare"],["Barista",17,27,"coffee cafe"],["Bartender",17,30,"bar staff barman barmaid"],["Biomedical scientist",28,60,"lab"],
+ ["Bookkeeper",22,40,"accounts"],["Bricklayer",25,50,"builder"],["Business analyst",35,80,"ba"],["Care worker",18,30,"carer support worker"],
+ ["Carpenter",24,48,"joiner"],["Chef",20,50,"cook kitchen"],["Civil engineer",30,75,""],["Cleaner",16,26,"housekeeper janitor"],
+ ["Consultant",35,120,"management adviser"],["Content creator",12,70,"influencer youtuber"],["Copywriter",24,55,"writer"],
+ ["Customer service adviser",19,32,"call centre support agent"],["Data analyst",28,65,"analytics"],["Data scientist",40,100,"machine learning"],
+ ["Delivery driver",18,34,"courier rider"],["Dentist",50,140,""],["Designer",25,65,"graphic ux ui"],["Doctor",40,150,"gp physician medical surgeon"],
+ ["Electrician",26,55,"sparky"],["Engineer",30,80,"mechanical electrical"],["English language teacher",14,40,"tefl esl tesol tutor"],
+ ["Events coordinator",22,42,"event planner"],["Farm worker",16,30,"fruit picker agriculture"],["Financial analyst",35,100,"finance investment"],
+ ["Fitness instructor",16,40,"personal trainer pt gym"],["Flight attendant",20,45,"cabin crew air steward"],["Hairdresser",16,35,"barber stylist"],
+ ["Hotel receptionist",18,30,"front desk"],["HR adviser",26,55,"human resources people"],["Investment banker",60,250,"banking"],
+ ["IT support technician",22,45,"helpdesk"],["Journalist",22,60,"reporter editor"],["Lawyer",40,160,"solicitor attorney barrister legal"],
+ ["Lecturer",35,80,"professor academic university"],["Marketing manager",32,80,"brand"],["Marketing executive",22,40,"digital social media"],
+ ["Mechanic",22,45,"vehicle technician"],["Midwife",28,55,""],["Musician",10,60,"singer dj"],["Nurse",26,55,"rn registered nursing"],
+ ["Operations manager",35,90,""],["Paramedic",28,50,"ambulance emt"],["Pharmacist",38,75,"chemist"],["Photographer",15,50,""],
+ ["Physiotherapist",28,60,"physio"],["Pilot",50,180,"airline first officer captain"],["Plumber",26,55,""],["Product manager",45,110,"pm"],
+ ["Project manager",35,90,"pm programme"],["Recruitment consultant",24,70,"recruiter headhunter"],["Research scientist",30,70,"researcher postdoc"],
+ ["Restaurant manager",25,48,""],["Retail assistant",17,27,"shop sales assistant cashier"],["Sales executive",24,70,"account manager rep"],
+ ["Secondary school teacher",28,60,"high school"],["Primary school teacher",26,55,"elementary"],["Security guard",19,32,""],
+ ["Ski instructor",12,35,"snowboard seasonal"],["Social worker",28,50,""],["Software developer",30,90,"software engineer programmer coder web developer"],
+ ["Teaching assistant",15,26,"ta classroom"],["Tour guide",14,32,"travel rep"],["Translator",20,50,"interpreter"],["Veterinary surgeon",35,85,"vet"],
+ ["Waiter or waitress",16,28,"server waiting staff front of house"],["Warehouse operative",19,30,"picker packer"],["Youth worker",20,35,""]
+];
+const INDUSTRIES = ["Accommodation, food and drink (for example hotels, restaurants, bars)","Arts, entertainment and sport","Banking, finance and insurance",
+ "Building and construction","Charity and voluntary work","Education and childcare","Energy, water and utilities","Farming, forestry and fishing",
+ "Government and public services","Hair, beauty and personal services","Health and social care","IT, software and telecoms","Law and legal services",
+ "Manufacturing and engineering","Marketing, advertising and media","Mining, oil and gas","Property and real estate","Science and research",
+ "Shops, retail and wholesale","Tourism and travel","Transport, delivery and storage","Other industry"];
+const STATUS = {
+  full:   {label:"Full time", hint:"Usually 35 hours or more a week", phrase:"working full time as", f:[1,1]},
+  part:   {label:"Part time", hint:"Regular hours, but usually fewer than 35 a week", phrase:"working part time as", f:[.2,.65]},
+  casual: {label:"Irregular or occasional work", hint:"Your hours or pay change from week to week, or you only work when you’re needed – for example casual, zero-hours, seasonal, temporary agency or gig work", phrase:"doing irregular or occasional work as", f:[.05,.65]},
+  self:   {label:"Self-employed or freelance", hint:"You work for yourself or run your own business", phrase:"working for yourself as", f:[.2,1.6]},
+  none:   {label:"Not working at the moment", hint:"For example you’re looking for work, studying, travelling, caring for someone or retired", f:null}
+};
+const FREQ = {year:["a year",1],month:["a month",12],week:["a week",52]};
+const UK_THRESHOLD = 28470, RATE = 0.09;   // illustrative, Plan 2
+
+/* ===================== State and helpers ===================== */
+let S = {};            // answers
+let errors = [];
+const $ = (s, r=document) => r.querySelector(s);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const country = () => COUNTRIES.find(c => c[0] === S.country);
+const job = () => JOBS.find(j => j[0].toLowerCase() === (S.jobTitle||"").toLowerCase());
+const working = () => S.status && S.status !== "none";
+const annualLocal = () => S.amount * FREQ[S.freq][1];
+const annualGBP = () => annualLocal() * CUR[S.currency][1];
+const money = (n, cur, dp) => new Intl.NumberFormat("en-GB", {style:"currency", currency:cur, maximumFractionDigits: dp ?? (Number.isInteger(n)?0:2), minimumFractionDigits: dp ?? (Number.isInteger(n)?0:2)}).format(n);
+const incomeText = () => money(S.amount, S.currency) + " " + FREQ[S.freq][0] + (S.freq !== "year" ? " (about " + money(Math.round(annualLocal()), S.currency, 0) + " a year)" : "");
+const threshold = () => Math.round(UK_THRESHOLD * country()[2] / 5) * 5;
+const monthly = () => Math.max(0, Math.floor((annualGBP() - threshold()) * RATE / 12));
+const ackKey = () => [S.country, S.status, S.jobTitle, annualLocal(), S.currency].join("|");
+
+// Stand-in for the back-end automated check: returns "lower", "higher" or null
+function plausibility() {
+  const j = job();
+  if (!working() || !j || S.amount == null) return null;
+  const band = country()[2], f = STATUS[S.status].f;
+  const lo = j[1]*1000*band*f[0], hi = j[2]*1000*band*f[1], g = annualGBP();
+  return g < lo*0.5 ? "lower" : g > hi*2.5 ? "higher" : null;
+}
+function firstMissing() {
+  if (!S.country) return "country";
+  if (!S.status) return "status";
+  if (working() && !S.jobTitle) return "job";
+  if (working() && !S.industry) return "industry";
+  if (S.amount == null) return "income";
+  return (plausibility() && S.ack !== ackKey()) ? "check" : "answers";
+}
+function go(page, change) { location.hash = page + (change ? "/change" : ""); }
+function route() {
+  const [page, mode] = (location.hash.slice(1) || "start").split("/");
+  return {page: PAGES[page] ? page : "start", change: mode === "change"};
+}
+function saved(change, next) { errors = []; go(change ? firstMissing() : next); }
+
+/* ===================== Shared fragments ===================== */
+const backLink = (href, change) => `<a class="back" href="${change ? "#" : "#"+href}" ${change ? 'data-back' : ""}>Back</a>`;
+const errSummary = () => errors.length ? `<div class="err-sum" role="alert" tabindex="-1" id="err-sum"><h2 class="h-m">There is a problem</h2><ul>${errors.map(e => `<li><a href="#${e.id}" data-focus="${e.id}">${esc(e.msg)}</a></li>`).join("")}</ul></div>` : "";
+const errFor = id => { const e = errors.find(e => e.group === id || e.id === id); return e ? `<p class="err-msg" id="${id}-error"><span class="vh">Error:</span> ${esc(e.msg)}</p>` : ""; };
+const hasErr = id => errors.some(e => e.group === id || e.id === id) ? " err" : "";
+const note = (title, items) => `<details class="note"><summary>Design note: ${title}</summary><div class="d-body"><ul>${items.map(i => `<li>${i}</li>`).join("")}</ul><p style="margin:0">Design notes are for the project team and are not part of the service.</p></div></details>`;
+const row = (k, v, page, hidden) => `<div class="row"><dt>${k}</dt><dd>${v}</dd>${page ? `<dd class="act"><a href="#${page}/change">Change<span class="vh"> ${hidden || k.toLowerCase()}</span></a></dd>` : ""}</div>`;
+function answerRows(links) {
+  const p = n => links ? n : null;
+  let h = row("Country you live in", esc(S.country), p("country")) + row("Work situation", STATUS[S.status].label, p("status"));
+  if (working()) h += row("Job title", esc(S.jobTitle), p("job")) + row("Industry", esc(S.industry), p("industry"));
+  return h + row(working() ? "Income before tax" : "Income from all sources", incomeText(), p("income"), "income");
+}
+function outcomeHtml() {
+  const t = threshold(), g = Math.round(annualGBP()), m = monthly();
+  const calc = `<details><summary>How we worked this out</summary><div class="d-body">
+    <p>Your income of ${money(Math.round(annualLocal()), S.currency, 0)} a year is about <strong>${money(g,"GBP",0)}</strong> in pounds.</p>
+    <p>The repayment threshold for people living in ${esc(S.country)} is <strong>${money(t,"GBP",0)}</strong> a year.</p>
+    <p>${m > 0 ? `You repay 9% of what you earn over the threshold: 9% of ${money(g-t,"GBP",0)} is ${money(Math.round((g-t)*RATE),"GBP",0)} a year, or ${money(m,"GBP",0)} a month.` : "Your income is below the threshold, so there is nothing to repay."}</p>
+    </div></details>`;
+  return m > 0
+    ? `<p>Based on what you’ve told us, <strong>you need to make repayments</strong>.</p><p style="font-size:1.6em;font-weight:700;margin-bottom:10px">${money(m,"GBP",0)} a month</p><p class="hint">Repayments are collected in pounds sterling.</p>${calc}`
+    : `<p>Based on what you’ve told us, <strong>you do not need to make repayments</strong> at the moment.</p><p>You must tell us if your income, job or country changes.</p>${calc}`;
+}
+
+/* ===================== Accessible autocomplete ===================== */
+function autocomplete(input, items, opts) {   // items: [{label, alt}]
+  const wrap = input.parentElement, list = document.createElement("ul"), status = document.createElement("div");
+  list.id = input.id + "-list"; list.setAttribute("role", "listbox"); list.hidden = true;
+  status.className = "vh"; status.setAttribute("aria-live", "polite");
+  wrap.append(list, status);
+  Object.entries({role:"combobox","aria-autocomplete":"list","aria-expanded":"false","aria-controls":list.id,autocomplete:"off",autocapitalize:"none",spellcheck:"false"}).forEach(([k,v]) => input.setAttribute(k,v));
+  let active = -1, shown = [];
+  const close = () => { list.hidden = true; input.setAttribute("aria-expanded","false"); input.removeAttribute("aria-activedescendant"); active = -1; };
+  const pick = i => { input.value = shown[i].label; close(); status.textContent = shown[i].label + " selected"; };
+  const mark = () => { [...list.children].forEach((li,i) => li.setAttribute("aria-selected", i === active)); if (active >= 0) { input.setAttribute("aria-activedescendant", list.children[active].id); list.children[active].scrollIntoView({block:"nearest"}); } };
+  function search() {
+    const q = input.value.trim().toLowerCase();
+    if (q.length < opts.min) return close();
+    const score = it => { const l = it.label.toLowerCase();
+      if (!q) return 1; if (l.startsWith(q)) return 0;
+      if (l.split(/[\s,()-]+/).some(w => w.startsWith(q))) return 1;
+      if ((it.alt||"").split(" ").some(w => w.startsWith(q)) || (q.length > 3 && (it.alt||"").includes(q))) return 2;
+      return l.includes(q) && q.length > 2 ? 3 : 9; };
+    shown = items.map(it => [score(it), it]).filter(x => x[0] < 9).sort((a,b) => a[0]-b[0]).slice(0, opts.max || 8).map(x => x[1]);
+    active = -1;
+    list.innerHTML = shown.length ? shown.map((it,i) => `<li class="opt" role="option" id="${list.id}-${i}" aria-selected="false">${esc(it.label)}</li>`).join("")
+      : `<li class="none" role="presentation">${opts.none}</li>`;
+    list.hidden = false; input.setAttribute("aria-expanded","true");
+    status.textContent = shown.length ? shown.length + " suggestion" + (shown.length > 1 ? "s" : "") + " available. Use up and down arrow keys to choose." : opts.none;
+  }
+  input.addEventListener("input", search);
+  input.addEventListener("focus", () => { if (opts.min === 0 && !input.value) search(); });
+  input.addEventListener("click", () => { if (opts.min === 0 && list.hidden) search(); });
+  input.addEventListener("keydown", e => {
+    if (e.key === "ArrowDown" || e.key === "ArrowUp") { if (list.hidden) search(); if (!shown.length) return; e.preventDefault();
+      active = e.key === "ArrowDown" ? Math.min(active+1, shown.length-1) : Math.max(active-1, 0); mark(); }
+    else if (e.key === "Enter" && !list.hidden && active >= 0) { e.preventDefault(); pick(active); }
+    else if (e.key === "Escape") close();
+  });
+  list.addEventListener("mousedown", e => { const li = e.target.closest("li.opt"); if (li) { e.preventDefault(); pick([...list.children].indexOf(li)); } });
+  input.addEventListener("blur", () => setTimeout(close, 100));
+}
+
+/* ===================== Pages ===================== */
+const PAGES = {
+start: { render: () => `
+  <h1 tabindex="-1">Tell us about your work and income while you live overseas</h1>
+  <p>If you live outside the UK for more than 3 months, you need to tell us about your work and income so we can work out:</p>
+  <ul class="list"><li>whether you need to repay your student loan</li><li>how much you need to repay each month</li></ul>
+  <p>It takes around 5 minutes.</p>
+  <h2>Before you start</h2>
+  <p>You’ll be asked for:</p>
+  <ul class="list"><li>the country you live in</li><li>your work situation, job title and the industry you work in</li><li>your income before tax</li></ul>
+  <div class="inset"><p><strong>You do not need to upload any evidence now.</strong> We’ll use what you tell us. We check a sample of declarations, so we may ask you for evidence later.</p></div>
+  <a href="#country" role="button" class="btn start" id="start-btn">Start now</a>` },
+
+country: { render: c => `
+  ${backLink("start", c)}${errSummary()}
+  <form novalidate><div class="form-group${hasErr("country")}">
+    <h1 tabindex="-1"><label for="country" style="margin:0">Which country do you live in?</label></h1>
+    <div class="hint" id="country-hint">Start typing and choose your country from the list. This is the country you live in now, not your nationality.</div>
+    ${errFor("country")}
+    <div class="ac w-20"><input type="text" id="country" aria-describedby="country-hint" value="${esc(S.country)}"></div>
+  </div><button class="btn">Continue</button></form>`,
+  setup: () => autocomplete($("#country"), COUNTRIES.map(c => ({label:c[0]})), {min:1, max:8, none:"No country found. Check your spelling."}),
+  submit: c => {
+    const v = $("#country").value.trim(), m = COUNTRIES.find(x => x[0].toLowerCase() === v.toLowerCase());
+    if (!m) return errors = [{id:"country", msg: v ? "Choose a country from the list" : "Enter the country you live in"}];
+    if (S.country !== m[0] && S.currency && S.amount == null) S.currency = m[1];
+    S.country = m[0]; saved(c, "status");
+  }},
+
+status: { render: c => `
+  ${backLink("country", c)}${errSummary()}
+  <form novalidate><div class="form-group${hasErr("status")}"><fieldset aria-describedby="status-hint">
+    <legend><h1 tabindex="-1" style="margin:0">Which of these best describes your work in ${esc(S.country)}?</h1></legend>
+    <div class="hint" id="status-hint">If you have more than one job, choose the one that describes your main job.</div>
+    ${errFor("status")}
+    ${Object.entries(STATUS).map(([k,s],i) => `${k === "none" ? '<div class="divider">or</div>' : ""}<div class="radio">
+      <input type="radio" name="status" id="status${i ? "-"+k : ""}" value="${k}" ${S.status === k ? "checked" : ""} aria-describedby="status-${k}-hint">
+      <label class="strong" for="status${i ? "-"+k : ""}">${s.label}</label><div class="hint" id="status-${k}-hint">${s.hint}</div></div>`).join("")}
+  </fieldset></div><button class="btn">Continue</button></form>
+  ${note("wording for ‘casual employment’", [
+    "‘Casual employment’ is HR and legal language, and means different things in different countries (in Australia it’s a formal contract type; in the UK most people say ‘zero-hours’).",
+    "Recommended label: <strong>‘Irregular or occasional work’</strong>, with the hint text doing the defining – it describes the experience (hours or pay change week to week) and lists the terms people may recognise: casual, zero-hours, seasonal, agency, gig.",
+    "Alternatives to test: ‘Work with no fixed hours’, ‘Occasional or seasonal work’, ‘Zero-hours or casual work’.",
+    "Hours hints on full time and part time stop people guessing where the boundary is. ‘Self-employed’ and ‘Not working’ are added so nobody is forced into a wrong answer – the current journey will need those routes anyway."])}`,
+  submit: c => {
+    const v = $("input[name=status]:checked");
+    if (!v) return errors = [{id:"status", msg:"Select the option that best describes your work"}];
+    S.status = v.value;
+    if (!working()) { S.jobTitle = S.industry = null; }
+    saved(c, working() ? "job" : "income");
+  }},
+
+job: { render: c => `
+  ${backLink("status", c)}${errSummary()}
+  <form novalidate><div class="form-group${hasErr("job")}">
+    <h1 tabindex="-1"><label for="job" style="margin:0">What is your job title?</label></h1>
+    <div class="hint" id="job-hint">Start typing and choose the closest match – for example, ‘nurse’ or ‘software developer’. If your job is not listed, type it in your own words.</div>
+    ${errFor("job")}
+    <div class="ac w-20"><input type="text" id="job" aria-describedby="job-hint" value="${esc(S.jobTitle)}"></div>
+  </div><button class="btn">Continue</button></form>
+  ${note("job title – autocomplete, not a dropdown", [
+    "<strong>Recommendation: a text box that suggests matches after 2 characters, and still accepts free text.</strong>",
+    "A dropdown does not work here: a usable occupation list is hundreds to thousands of items. GDS guidance is to avoid select lists where possible – users struggle to scroll long ones, especially on mobile and with assistive tech.",
+    "This is the established pattern, so users already know it: UK car and home insurers and comparison sites (Aviva, Direct Line, Compare the Market, MoneySuperMarket) ask ‘What’s your occupation?’ with type-ahead against the industry standard ABI occupation list, then ask business type the same way. Banks and lenders use the same pattern on current account, credit card and mortgage applications; LinkedIn and Indeed do it for job titles.",
+    "Matching uses alternative names too (type ‘coder’ or ‘programmer’ and ‘Software developer’ is offered), following the GOV.UK country picker approach.",
+    "Unlike insurers, we don’t force a match. Overseas job titles vary, so a free-text answer is accepted and classified at the back end. Forcing a pick causes people to choose something wrong just to get through.",
+    "For production, base the list on the ONS Standard Occupational Classification (SOC 2020) coding index or ISCO-08 for international coverage, and use the GOV.UK accessible-autocomplete component."])}`,
+  setup: () => autocomplete($("#job"), JOBS.map(j => ({label:j[0], alt:j[3]})), {min:2, max:8, none:"No match found. You can continue with the job title you’ve typed."}),
+  submit: c => {
+    const v = $("#job").value.trim().replace(/\s+/g, " ");
+    if (!v) return errors = [{id:"job", msg:"Enter your job title"}];
+    if (v.length < 2 || !/[a-z]/i.test(v)) return errors = [{id:"job", msg:"Job title must be at least 2 letters"}];
+    if (v.length > 80) return errors = [{id:"job", msg:"Job title must be 80 characters or fewer"}];
+    const m = JOBS.find(j => j[0].toLowerCase() === v.toLowerCase());
+    S.jobTitle = m ? m[0] : v; saved(c, "industry");
+  }},
+
+industry: { render: c => `
+  ${backLink("job", c)}${errSummary()}
+  <form novalidate><div class="form-group${hasErr("industry")}">
+    <h1 tabindex="-1"><label for="industry" style="margin:0">Which industry do you work in?</label></h1>
+    <div class="hint" id="industry-hint">This is what your employer or business does, which may be different from your own job. For example, an accountant working for a hospital would choose ‘Health and social care’. Select the box to see the list, or start typing.</div>
+    ${errFor("industry")}
+    <div class="ac"><input type="text" id="industry" aria-describedby="industry-hint" value="${esc(S.industry)}"></div>
+  </div><button class="btn">Continue</button></form>
+  ${note("industry list", [
+    "About 20 plain-English groups based on the ONS industry sections (SIC 2007) – short enough to browse, so the full list opens as soon as the field is selected, and typing filters it.",
+    "The hint heads off the most common error seen on insurance and banking forms: confusing your own job with what your employer does.",
+    "‘Other industry’ is always available so nobody gets stuck. In production it could reveal a free-text box."])}`,
+  setup: () => autocomplete($("#industry"), INDUSTRIES.map(i => ({label:i})), {min:0, max:30, none:"No industry found. Try a different word or choose ‘Other industry’."}),
+  submit: c => {
+    const v = $("#industry").value.trim().toLowerCase(), m = INDUSTRIES.find(i => i.toLowerCase() === v);
+    if (!m) return errors = [{id:"industry", msg: v ? "Choose an industry from the list" : "Select the industry you work in"}];
+    S.industry = m; saved(c, "income");
+  }},
+
+income: { render: c => {
+  const w = working(), cur = S.currency || country()[1], irregular = S.status === "casual" || S.status === "self";
+  return `
+  ${backLink(w ? "industry" : "status", c)}${errSummary()}
+  <form novalidate>
+    <h1 tabindex="-1">${w ? "What is your income before tax?" : "What income do you expect to get in the next 12 months?"}</h1>
+    <p>${w ? (irregular ? "Your income changes, so give your best estimate of what you’ll earn in total over the next 12 months, or what you earn in a typical month or week." : "Enter your pay before tax and other deductions are taken off (your gross pay).")
+       : "Include income from all sources before tax – for example savings interest, rent from property, or pensions. Enter 0 if you have no income."}</p>
+    ${w ? `<details><summary>What to include</summary><div class="d-body"><p>Include pay from all your jobs, bonuses, commission, tips and any other income such as rent from property. Do not include your partner’s income.</p></div></details>` : ""}
+    <div class="form-group${hasErr("amount")}">
+      <label class="strong" for="amount">Amount</label>
+      <div class="hint" id="amount-hint">In the currency you’re paid in. For example, 42000</div>
+      ${errFor("amount")}
+      <input type="text" class="w-10" id="amount" inputmode="decimal" spellcheck="false" aria-describedby="amount-hint" value="${esc(S.amountRaw ?? "")}">
+    </div>
+    <div class="form-group">
+      <label class="strong" for="currency">Currency</label>
+      <select id="currency" class="w-20">${Object.entries(CUR).sort((a,b) => a[1][0].localeCompare(b[1][0])).map(([k,v]) => `<option value="${k}" ${k === cur ? "selected" : ""}>${v[0]} (${k})</option>`).join("")}</select>
+    </div>
+    <div class="form-group${hasErr("freq")}"><fieldset>
+      <legend class="strong" style="font-weight:700">Is this amount for a year, a month or a week?</legend>
+      ${errFor("freq")}
+      <div class="radios-inline">${Object.entries(FREQ).map(([k,f],i) => `<div class="radio"><input type="radio" name="freq" id="freq${i ? "-"+k : ""}" value="${k}" ${S.freq === k ? "checked" : ""}><label for="freq${i ? "-"+k : ""}">${f[0][0].toUpperCase()+f[0].slice(1)}</label></div>`).join("")}</div>
+    </fieldset></div>
+    <button class="btn">Continue</button>
+  </form>`; },
+  submit: c => {
+    const raw = $("#amount").value.trim(), n = Number(raw.replace(/[,\s]|^[^\d.-]+/g, "")), f = $("input[name=freq]:checked");
+    errors = []; S.amountRaw = raw; S.currency = $("#currency").value; if (f) S.freq = f.value;
+    if (!raw) errors.push({id:"amount", msg:"Enter your income before tax"});
+    else if (isNaN(n) || !/\d/.test(raw)) errors.push({id:"amount", msg:"Income must be a number, like 42000 or 3500.50"});
+    else if (n < 0) errors.push({id:"amount", msg:"Income must be 0 or more"});
+    else if (working() && n === 0) errors.push({id:"amount", msg:"Enter your income from work. If you are not working, go back and change your work situation"});
+    if (!f) errors.push({id:"freq", msg:"Select whether the amount is for a year, a month or a week"});
+    if (errors.length) { S.amount = null; return; }
+    S.amount = Math.round(n*100)/100; saved(true);   // routes to the check page or check answers
+  }},
+
+check: { render: () => {
+  const dir = plausibility(), s = STATUS[S.status], cur = S.currency, a = /^[aeiou]/i.test(S.jobTitle) ? "an" : "a";
+  if (!dir) { setTimeout(() => go(firstMissing())); return ""; }
+  const tips = dir === "lower"
+    ? ["you’ve entered what you earn in a month or a week, but selected ‘a year’", `the currency is wrong – you selected ${CUR[cur][0]}`, "you’ve missed a digit, for example 4,200 instead of 42,000", "you’ve entered your pay after tax instead of before tax", "your work situation has changed, for example you now work part time"]
+    : ["you’ve entered what you earn in a year, but selected ‘a month’ or ‘a week’", `the currency is wrong – you selected ${CUR[cur][0]}`, "you’ve added an extra digit, for example 420,000 instead of 42,000", "you’ve included something that is not income, such as a one-off loan or gift"];
+  return `
+  ${backLink("income")}
+  <div class="banner" role="region" aria-labelledby="b-title">
+    <h2 class="banner-title" id="b-title">Important</h2>
+    <div class="banner-body"><p class="banner-heading">Some of your answers do not seem to match. Check them before you continue.</p></div>
+  </div>
+  <h1 tabindex="-1">Check your job and income details</h1>
+  <div class="warn"><span class="warn-icon" aria-hidden="true">!</span><strong class="warn-text"><span class="vh">Warning</span>
+    The income you entered is ${dir} than we’d usually expect for someone ${s.phrase} ${a} ${esc(S.jobTitle)} in ${esc(S.country)}.</strong></div>
+  <p>This does not mean your answers are wrong. But it’s worth checking in case of a mistake – for example:</p>
+  <ul class="list">${tips.map(t => `<li>${t}</li>`).join("")}</ul>
+  <h2>What you told us</h2>
+  <dl class="summary">
+    ${row("Country you live in", esc(S.country), "country")}${row("Work situation", s.label, "status")}
+    ${row("Job title", esc(S.jobTitle), "job")}${row("Income before tax", incomeText(), "income", "income")}
+  </dl>
+  <p>If something is wrong, select <strong>Change</strong> next to it. If everything is correct, you can continue.</p>
+  <div class="inset"><p>If you continue without changing anything, we’re more likely to ask you for evidence of your income, such as payslips or a tax return.</p></div>
+  <form novalidate><button class="btn">These details are correct – continue</button></form>
+  ${note("the automated ‘sense check’ warning", [
+    "Triggered when the back-end model finds the declared income is well outside the expected range for that job title, country and work pattern. In this prototype it’s simulated with illustrative salary bands; job titles typed in free text are not checked.",
+    "<strong>A full page, not a pop-up.</strong> GDS advises against modal dialogs – they’re easily dismissed without reading and cause problems for screen reader, zoom and mobile users. An interruption page with the answers and Change links on it does the same job and lets the user fix the error in one step.",
+    "<strong>Tone:</strong> ‘does not seem to match’, never ‘suspicious’ – most triggers will be honest slips (month vs year, wrong currency, missing zero), so the page lists those. This mirrors what HMRC Self Assessment and banks’ ‘check these payment details’ screens do.",
+    "<strong>It does not block.</strong> Unusual but true answers must be able to continue. Users are told honestly that continuing unchanged makes an evidence request more likely.",
+    "We say ‘lower’ or ‘higher’ but never show the expected range, so the check can’t be used to work out a ‘safe’ figure to enter.",
+    "The warning is shown once per set of answers. If the user changes job, country, work situation or income, the check runs again."])}`; },
+  submit: () => { S.ack = ackKey(); errors = []; go("answers"); }},
+
+answers: { render: () => `
+  ${backLink(plausibility() ? "check" : "income")}${errSummary()}
+  <h1 tabindex="-1">Check your answers before sending your declaration</h1>
+  <h2>Your work and income</h2>
+  <dl class="summary">${answerRows(true)}</dl>
+  <h2>What this means for your repayments</h2>
+  ${outcomeHtml()}
+  <h2>Now send your declaration</h2>
+  <div class="warn"><span class="warn-icon" aria-hidden="true">!</span><strong class="warn-text"><span class="vh">Warning</span>
+    We check a sample of declarations. We may ask you to send evidence of your work and income, such as payslips, a tax return or an employment contract.</strong></div>
+  <p>By sending this declaration you confirm that, to the best of your knowledge, the details you’ve given are correct.</p>
+  <p>If we find you’ve given incorrect information, your repayments may be recalculated and you may be charged a higher fixed monthly amount.</p>
+  <form novalidate><button class="btn">Confirm and send</button></form>
+  ${note("recap and evidence caveat", [
+    "Standard GOV.UK ‘Check answers’ pattern: every answer has a Change link that returns here afterwards (via the sense-check page if the change triggers it).",
+    "The outcome is shown <em>before</em> the user commits, so there are no surprises after sending.",
+    "The sample-check caveat uses the warning text component directly above the declaration and button – the point where people actually read it. It’s repeated on the confirmation page and was first set out on the start page."])}`,
+  submit: () => { S.ref = "OSR-" + Math.random().toString(36).slice(2,6).toUpperCase() + "-" + Math.floor(1000+Math.random()*9000); errors = []; go("done"); }},
+
+done: { render: () => `
+  <div class="panel"><h1 tabindex="-1">Declaration sent</h1><div>Your reference number<br><strong>${S.ref}</strong></div></div>
+  <p>We’ve sent you a confirmation email.</p>
+  <h2>Your repayments</h2>
+  ${outcomeHtml()}
+  <h2>What you told us</h2>
+  <dl class="summary no-act">${answerRows(false)}</dl>
+  <h2>What happens next</h2>
+  <p>${monthly() > 0 ? "We’ll write to you within 10 working days to confirm your monthly repayment and how to pay." : "We’ll write to you within 10 working days to confirm you do not need to make repayments."}</p>
+  <div class="warn"><span class="warn-icon" aria-hidden="true">!</span><strong class="warn-text"><span class="vh">Warning</span>
+    You do not need to send anything now. We check a sample of declarations, so we may contact you and ask for evidence of your work and income. Keep your payslips, contract or tax returns in case we ask.</strong></div>
+  <p>You must tell us straight away if your job, income or the country you live in changes.</p>
+  <p><a href="#start" id="restart">Start the prototype again</a></p>`,
+  setup: () => $("#restart").addEventListener("click", () => { S = {}; }) }
+};
+
+/* ===================== Render loop ===================== */
+function render(focusErrors) {
+  const {page, change} = route();
+  if (page !== "start" && page !== "country" && !S.country) return go("start");
+  if (page === "done" && !S.ref) return go(firstMissing());
+  if ((page === "answers") && firstMissing() !== "answers" && firstMissing() !== "check") return go(firstMissing());
+  const app = $("#app"), P = PAGES[page];
+  app.innerHTML = P.render(change);
+  document.title = (errors.length ? "Error: " : "") + (app.querySelector("h1")?.textContent.trim() || "") + " – Overseas repayment prototype";
+  P.setup?.();
+  const form = $("form", app);
+  form?.addEventListener("submit", e => { e.preventDefault(); P.submit(change); if (errors.length) render(true); });
+  $("[data-back]", app)?.addEventListener("click", e => { e.preventDefault(); errors = []; history.back(); });
+  app.querySelectorAll("[data-focus]").forEach(a => a.addEventListener("click", e => { e.preventDefault(); document.getElementById(a.dataset.focus)?.focus(); }));
+  if (focusErrors) $("#err-sum")?.focus(); else { window.scrollTo(0, 0); app.querySelector("h1")?.focus({preventScroll:true}); }
+}
+window.addEventListener("hashchange", () => { errors = []; render(); });
+render();
+</script>
+</body>
+</html>
