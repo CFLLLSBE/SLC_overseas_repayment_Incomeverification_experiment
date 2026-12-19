@@ -1,0 +1,30 @@
+{% extends "layouts/main.html" %}
+{% from "includes/design-note.html" import designNote %}
+
+{% block title %}Have you started this job?{% endblock %}
+
+{% block content %}
+<div class="govuk-grid-row">
+  <div class="govuk-grid-column-two-thirds">
+    {% if errorList %}{{ govukErrorSummary({ titleText: "There is a problem", errorList: errorList }) }}{% endif %}
+    <form method="post" novalidate>
+      {{ govukRadios({
+        name: "started",
+        classes: "govuk-radios--inline",
+        fieldset: { legend: { text: "Have you started this job?", isPageHeading: true, classes: "govuk-fieldset__legend--l" } },
+        items: items,
+        errorMessage: fieldErrors.started if fieldErrors
+      }) }}
+      {{ govukButton({ text: "Continue" }) }}
+    </form>
+    {% call designNote("have you started this job – new question", not data.showDesignNotes) %}
+      <ul class="govuk-list govuk-list--bullet">
+        <li>New in version 2, from the collaboration board. Yes goes straight to the income question. No asks when the job will start.</li>
+        <li>GOV.UK pattern for a yes or no question: inline Yes and No radios, with the question as the page heading.</li>
+        <li>‘This job’ is plainer than ‘this employment’ and matches ‘What is your job title?’.</li>
+        <li><strong>Open question from Christine (SLC):</strong> can the robotic process hold back processing based on the start date? For example, someone starts work in February 2027 but completes their details in January 2027.</li>
+      </ul>
+    {% endcall %}
+  </div>
+</div>
+{% endblock %}

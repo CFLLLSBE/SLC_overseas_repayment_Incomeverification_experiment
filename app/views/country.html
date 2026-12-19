@@ -1,0 +1,40 @@
+{% extends "layouts/main.html" %}
+{% from "includes/design-note.html" import designNote %}
+
+{% block title %}Which country do you live in?{% endblock %}
+
+{% block content %}
+<div class="govuk-grid-row">
+  <div class="govuk-grid-column-two-thirds">
+    {% if errorList %}{{ govukErrorSummary({ titleText: "There is a problem", errorList: errorList }) }}{% endif %}
+
+    <form method="post" novalidate>
+      {{ govukSelect({
+        id: "country",
+        name: "country",
+        label: { text: "Which country do you live in?", isPageHeading: true, classes: "govuk-label--l" },
+        hint: { text: "Start typing and choose your country from the list. This is the country you live in now, not your nationality." },
+        items: countryItems,
+        errorMessage: fieldErrors.country if fieldErrors,
+        classes: "govuk-!-width-two-thirds",
+        attributes: {
+          "data-autocomplete": "true",
+          "data-current-value": data.country,
+          "data-min-length": "1",
+          "data-max-results": "8",
+          "data-no-results": "No country found. Check your spelling."
+        }
+      }) }}
+
+      {{ govukButton({ text: "Continue" }) }}
+    </form>
+
+    {% call designNote("country names", not data.showDesignNotes) %}
+      <ul class="govuk-list govuk-list--bullet">
+        <li>From review: the names customers see do not need to follow the classification’s naming convention, as long as each one maps to the right code in the database behind the scenes.</li>
+        <li>The same rule applies to job titles and industries: plain words on screen, codes stored in the background.</li>
+      </ul>
+    {% endcall %}
+  </div>
+</div>
+{% endblock %}

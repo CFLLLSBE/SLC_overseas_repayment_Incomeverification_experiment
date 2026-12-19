@@ -1,0 +1,16 @@
+{% extends "layouts/main.html" %}
+
+{% block title %}Thank you for your feedback{% endblock %}
+
+{% block content %}
+<div class="govuk-grid-row">
+  <div class="govuk-grid-column-two-thirds">
+    {{ govukPanel({ titleText: "Thank you for your feedback" }) }}
+    <p class="govuk-body">We’ll use your feedback to improve this service.</p>
+    {% if researchOptIn %}
+      <p class="govuk-body">As you’re interested in user research, someone from our research team may contact you at {{ person.email }}.</p>
+    {% endif %}
+    <p class="govuk-body"><a class="govuk-link" href="/start-again">Start the prototype again</a></p>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,29 @@
+{% extends "layouts/main.html" %}
+{% from "includes/design-note.html" import designNote, asIs %}
+{% block title %}When did you leave the UK?{% endblock %}
+{% block content %}
+<div class="govuk-grid-row">
+  <div class="govuk-grid-column-two-thirds">
+    {% if errorList %}{{ govukErrorSummary({ titleText: "There is a problem", errorList: errorList }) }}{% endif %}
+    {{ asIs(not data.showDesignNotes) }}
+    <form method="post" novalidate>
+      {% set leftError = (fieldErrors.leftDay or fieldErrors.leftMonth or fieldErrors.leftYear) if fieldErrors %}
+      {{ govukDateInput({
+        id: "leftDay",
+        fieldset: { legend: { text: "When did you leave the UK?", isPageHeading: true, classes: "govuk-fieldset__legend--m" } },
+        hint: { text: "For example, 18 3 2016" },
+        errorMessage: leftError,
+        items: [
+          { id: "leftDay", name: "leftDay", label: "Day", classes: "govuk-input--width-2" + (" govuk-input--error" if (errorFields and "leftDay" in errorFields) else ""), value: data.leftDay },
+          { id: "leftMonth", name: "leftMonth", label: "Month", classes: "govuk-input--width-2" + (" govuk-input--error" if (errorFields and "leftMonth" in errorFields) else ""), value: data.leftMonth },
+          { id: "leftYear", name: "leftYear", label: "Year", classes: "govuk-input--width-4" + (" govuk-input--error" if (errorFields and "leftYear" in errorFields) else ""), value: data.leftYear }
+        ]
+      }) }}
+      {{ govukButton({ text: "Continue" }) }}
+    </form>
+    {% call designNote("date left the UK", not data.showDesignNotes) %}
+      <p class="govuk-body-s">As in the current service: if the date fields are empty, the customer is updating their details for the first time. Returning customers see the date they gave before.</p>
+    {% endcall %}
+  </div>
+</div>
+{% endblock %}

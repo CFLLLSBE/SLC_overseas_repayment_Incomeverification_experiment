@@ -1,0 +1,49 @@
+{% extends "layouts/main.html" %}
+{% from "includes/design-note.html" import designNote %}
+
+{% block title %}Which industry does your employer work in?{% endblock %}
+
+{% block content %}
+<div class="govuk-grid-row">
+  <div class="govuk-grid-column-two-thirds">
+    {% if errorList %}{{ govukErrorSummary({ titleText: "There is a problem", errorList: errorList }) }}{% endif %}
+
+    <form method="post" novalidate>
+      {{ govukSelect({
+        id: "industry",
+        name: "industry",
+        label: { text: "Which industry does your employer work in?", isPageHeading: true, classes: "govuk-label--l" },
+        hint: { text: "This is what your employer does, not your job. If you work through an agency, choose the industry of the place where you work. If you cannot find it, choose ‘Other’." },
+        items: industryItems,
+        errorMessage: fieldErrors.industry if fieldErrors,
+        classes: "govuk-!-width-full",
+        attributes: {
+          "data-autocomplete": "true",
+          "data-current-value": data.industry,
+          "data-dropdown": "true",
+          "data-min-length": "0",
+          "data-max-results": "30",
+          "data-always-show": "Other",
+          "data-no-results": "No industry found"
+        }
+      }) }}
+
+      {{ govukButton({ text: "Continue" }) }}
+    </form>
+
+    {% call designNote("industry list", not data.showDesignNotes) %}
+      <ul class="govuk-list govuk-list--bullet">
+        <li><strong>Changed in V8 (18 December, R3 board):</strong> the question is now ‘Which industry does your employer work in?’ (was ‘Which industry do you work in?’), so customers give their employer’s industry, not their own job category. The hint says ‘This is what your employer does, not your job.’ and adds the agency line from the board: ‘If you work through an agency, choose the industry of the place where you work.’ ‘Employer’ (not ‘company’) covers organisations and public bodies and cannot be read as the customer’s own business.</li>
+        <li><strong>Changed in V8:</strong> this question now comes <strong>before</strong> ‘What is your job title?’, for every type of job. Check your answers shows it as ‘Your employer’s industry’. Error: ‘Select the industry your employer works in’.</li>
+        <li><strong>Open:</strong> customers employed by a private individual (for example a nanny or carer) have no organisation – ‘Other’ covers them for now.</li>
+        <li><strong>Changed in V7 (1 December):</strong> the hint was too long and complicated (38 words). It is now ‘Choose the closest match. If you cannot find your industry, choose ‘Other’.’ (12 words). The employer-versus-own-job explanation and the ‘Select the box…’ instruction are removed.</li>
+        <li><strong>Changed in V7:</strong> ‘Other industry’ is now ‘Other’. It is always the last option and is always shown, even when nothing matches what the customer types, so nobody gets stuck. In production it could reveal a free-text box.</li>
+        <li><strong>Open question for the team:</strong> do we need this question for the database structure, or can the job title give us enough? Kept for now so it can be tested.</li>
+        <li>Changed in version 1: ‘voluntary work’ removed – volunteering is unpaid, so it does not belong in an income declaration. The option is now ‘Charity and not-for-profit’.</li>
+        <li>Changed in version 1: research found customers looked for a bartender under ‘Hospitality’, not ‘Accommodation’. The option is now ‘Hospitality (hotels, restaurants, bars and catering)’, and typing bar, pub, hotel or café finds it. Keep refining the list from the words customers use.</li>
+        <li>About 20 plain-English groups based on the ONS industry sections (SIC 2007) – short enough to browse, so the full list opens as soon as the field is selected, and typing filters it.</li>
+      </ul>
+    {% endcall %}
+  </div>
+</div>
+{% endblock %}

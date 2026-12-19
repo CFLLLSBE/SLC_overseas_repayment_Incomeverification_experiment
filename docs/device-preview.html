@@ -1,0 +1,1304 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SLC overseas repayment verification prototype V8.2 – device preview</title>
+<style>
+body{margin:0;font-family:Arial,sans-serif;background:#e8e8e8;color:#0b0c0c}
+header{background:#0b0c0c;color:#fff;padding:12px 20px;display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+header h1{font-size:18px;margin:0 16px 0 0}
+header button{font:inherit;font-size:15px;padding:7px 12px;border:2px solid #fff;background:transparent;color:#fff;cursor:pointer;border-radius:0}
+header button[aria-pressed=true]{background:#ffdd00;color:#0b0c0c;border-color:#ffdd00;font-weight:700}
+header button:focus{outline:3px solid #ffdd00;outline-offset:0}
+.hint{font-size:14px;color:#444;padding:10px 20px 0}
+.stage{display:flex;gap:40px;justify-content:center;align-items:flex-start;padding:20px;flex-wrap:wrap}
+.dev{display:flex;flex-direction:column;align-items:center}
+.label{font-size:14px;font-weight:700;margin-bottom:8px}
+.phone{background:#1d1d1f;border-radius:44px;padding:14px;box-shadow:0 10px 30px rgba(0,0,0,.25)}
+.phone .screen{border-radius:30px;overflow:hidden;background:#fff;position:relative}
+.phone .notch{position:absolute;top:0;left:50%;transform:translateX(-50%);width:120px;height:24px;background:#1d1d1f;border-radius:0 0 14px 14px;z-index:2}
+.phone .bar{height:30px;background:#0b0c0c}
+.tablet{background:#1d1d1f;border-radius:28px;padding:22px;box-shadow:0 10px 30px rgba(0,0,0,.25)}
+.tablet .screen{border-radius:8px;overflow:hidden;background:#fff}
+.desk{background:#fff;border:1px solid #b1b4b6;box-shadow:0 10px 30px rgba(0,0,0,.15)}
+.desk .chrome{height:28px;background:#dcdcdc;display:flex;align-items:center;gap:6px;padding:0 10px}
+.desk .chrome i{width:10px;height:10px;border-radius:50%;background:#aaa;display:block}
+.desk .vp{overflow:hidden;position:relative}
+.desk iframe{transform-origin:0 0;position:absolute;top:0;left:0}
+iframe{border:0;display:block;background:#fff}
+</style></head><body>
+<header><h1>SLC overseas repayment verification prototype V8 – device preview</h1>
+<button data-mode="both" aria-pressed="true">Phone + desktop</button>
+<button data-mode="iphone">iPhone (390px)</button>
+<button data-mode="se">Small phone (360px)</button>
+<button data-mode="tablet">Tablet (768px)</button>
+<button data-mode="desktop">Desktop (1280px)</button>
+</header>
+<p class="hint">Each frame runs its own copy of the prototype, so you can click through the journey on phone and desktop independently. Layout switches from mobile to desktop styling at 641px, as GOV.UK Frontend does.</p>
+<div class="stage" id="stage"></div>
+<template id="src">&lt;!DOCTYPE html&gt;
+&lt;html lang="en-GB"&gt;
+&lt;head&gt;
+&lt;meta charset="utf-8"&gt;
+&lt;meta name="viewport" content="width=device-width, initial-scale=1"&gt;
+&lt;meta name="robots" content="noindex, nofollow"&gt;
+&lt;title&gt;Update your employment details – GOV.UK&lt;/title&gt;
+&lt;style&gt;
+
+  :root {
+    --text: #0b0c0c; --secondary: #505a5f; --link: #1d70b8; --link-hover: #003078;
+    --focus: #ffdd00; --error: #d4351c; --green: #00703c; --border: #b1b4b6;
+    --light: #f3f2f1; --blue: #1d70b8;
+  }
+  * { box-sizing: border-box; }
+  html { background: var(--light); }
+  body { margin: 0; background: #fff; color: var(--text); font-family: Arial, Helvetica, sans-serif;
+    font-size: 16px; line-height: 1.25; -webkit-font-smoothing: antialiased; }
+  @media (min-width: 641px) { body { font-size: 19px; line-height: 1.3158; } }
+  a { color: var(--link); text-decoration-thickness: max(1px, .0625rem); text-underline-offset: .15em; }
+  a:hover { color: var(--link-hover); text-decoration-thickness: max(3px, .1875rem); }
+  a:focus, summary:focus { outline: 3px solid transparent; color: var(--text); background: var(--focus);
+    box-shadow: 0 -2px var(--focus), 0 4px var(--text); text-decoration: none; }
+  .skip { position: absolute; left: -9999px; padding: 10px 15px; }
+  .skip:focus { position: static; display: block; }
+  .container { max-width: 960px; margin: 0 15px; }
+  @media (min-width: 641px) { .container { margin: 0 30px; } }
+  @media (min-width: 1020px) { .container { margin: 0 auto; } }
+
+  .phase { padding: 10px 0; border-bottom: 1px solid var(--border); font-size: 16px; display: flex; gap: 10px; align-items: baseline; }
+  .tag { display: inline-block; background: #bbd4ea; color: #0c2d4a; padding: 2px 8px 3px; font-size: 16px; white-space: nowrap; }
+  main { padding: 20px 0 40px; }
+  @media (min-width: 641px) { main { padding: 30px 0 60px; } }
+  .two-thirds { max-width: 630px; }
+
+  h1, .h-l { font-size: 24px; line-height: 1.04; font-weight: 700; margin: 0 0 20px; }
+  h2, .h-m { font-size: 18px; line-height: 1.11; font-weight: 700; margin: 0 0 15px; }
+  @media (min-width: 641px) {
+    h1, .h-l { font-size: 36px; line-height: 1.11; margin-bottom: 30px; }
+    h2, .h-m { font-size: 24px; line-height: 1.25; margin-bottom: 20px; }
+  }
+  h1:focus { outline: none; }
+  p, ul.list { margin: 0 0 15px; }
+  @media (min-width: 641px) { p, ul.list { margin-bottom: 20px; } }
+  ul.list { padding-left: 20px; }
+  ul.list li { margin-bottom: 5px; }
+  .hint { color: var(--secondary); margin-bottom: 15px; }
+  .caption { color: var(--secondary); display: block; font-size: .95em; margin-bottom: 5px; }
+  .back { display: inline-block; position: relative; font-size: 16px; margin-bottom: 15px; padding-left: 14px; color: var(--text); }
+  .back::before { content: ""; position: absolute; left: 3px; top: 0; bottom: 0; margin: auto; width: 7px; height: 7px;
+    border: solid; border-width: 1px 0 0 1px; transform: rotate(-45deg); }
+
+  .form-group { margin-bottom: 20px; }
+  @media (min-width: 641px) { .form-group { margin-bottom: 30px; } }
+  .form-group.err { padding-left: 15px; border-left: 5px solid var(--error); }
+  fieldset { border: 0; padding: 0; margin: 0; min-width: 0; }
+  legend { padding: 0; margin-bottom: 15px; max-width: 100%; }
+  legend.h-m, label.h-m { margin-bottom: 10px; }
+  label { display: block; margin-bottom: 5px; }
+  label.strong { font-weight: 700; }
+  .err-msg { color: var(--error); font-weight: 700; margin: 0 0 15px; }
+  input[type=text], select { font: inherit; width: 100%; height: 40px; padding: 5px; border: 2px solid var(--text);
+    border-radius: 0; background: #fff; color: var(--text); appearance: none; -webkit-appearance: none; }
+  select { appearance: auto; -webkit-appearance: menulist; }
+  .err input[type=text], .err select { border-color: var(--error); }
+  .err .date-inputs input[type=text] { border-color: var(--text); }   /* V4: only the date parts in error are red */
+  .err .date-inputs input[type=text].input-err { border-color: var(--error); }
+  input[type=text]:focus, select:focus { outline: 3px solid var(--focus); outline-offset: 0; box-shadow: inset 0 0 0 2px var(--text); }
+  .w-20 { max-width: 20.5em; } .w-10 { max-width: 11.5em; }
+
+  .radio { position: relative; display: flex; flex-wrap: wrap; margin-bottom: 10px; min-height: 40px; padding-left: 40px; }
+  .radio input { position: absolute; left: -2px; top: -2px; width: 44px; height: 44px; margin: 0; opacity: 0; cursor: pointer; z-index: 1; }
+  .radio label { padding: 7px 15px; margin: 0; cursor: pointer; touch-action: manipulation; }
+  .radio label::before { content: ""; position: absolute; left: 0; top: 0; width: 40px; height: 40px; border: 2px solid currentColor; border-radius: 50%; background: #fff; }
+  .radio label::after { content: ""; position: absolute; left: 10px; top: 10px; border: 10px solid currentColor; border-radius: 50%; opacity: 0; }
+  .radio input:checked + label::after { opacity: 1; }
+  .radio input:focus + label::before { border-width: 4px; outline: 3px solid transparent; box-shadow: 0 0 0 4px var(--focus); }
+  .radio .hint { flex-basis: 100%; padding: 0 15px; margin: 0 0 5px; }
+  .radios-inline { display: flex; flex-wrap: wrap; gap: 0 20px; }
+  .divider { margin: 5px 0 10px; width: 40px; text-align: center; }
+
+  .btn { font: inherit; display: inline-block; background: var(--green); color: #fff; border: 2px solid transparent; border-radius: 0;
+    padding: 8px 10px 7px; margin: 0 0 22px; box-shadow: 0 2px 0 #002d18; cursor: pointer; text-decoration: none; width: 100%; text-align: center; }
+  @media (min-width: 641px) { .btn { width: auto; margin-bottom: 32px; } }
+  .btn:hover { background: #005a30; color: #fff; }
+  .btn:active { top: 2px; position: relative; box-shadow: none; }
+  .btn:focus { border-color: var(--focus); outline: 3px solid transparent; box-shadow: inset 0 0 0 1px var(--focus); background: var(--focus); color: var(--text); box-shadow: 0 2px 0 var(--text); }
+  .btn.start { font-weight: 700; font-size: 1.15em; padding: 10px 14px; }
+
+  .err-sum { border: 5px solid var(--error); padding: 15px; margin-bottom: 30px; }
+  @media (min-width: 641px) { .err-sum { padding: 20px; } }
+  .err-sum:focus { outline: 3px solid var(--focus); }
+  .err-sum ul { list-style: none; margin: 0; padding: 0; }
+  .err-sum a { color: var(--error); font-weight: 700; }
+  .err-sum a:focus { color: var(--text); }
+
+  .warn { position: relative; padding: 10px 0; margin-bottom: 20px; display: flex; gap: 15px; align-items: flex-start; }
+  .warn-icon { flex: none; width: 35px; height: 35px; border-radius: 50%; background: var(--text); color: #fff; font-weight: 700; font-size: 30px; line-height: 35px; text-align: center; }
+  .warn-text { font-weight: 700; padding-top: 4px; }
+  .inset { border-left: 10px solid var(--border); padding: 15px; margin: 20px 0 30px; }
+  .inset &gt; :last-child { margin-bottom: 0; }
+  .vh { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+
+  .banner { border: 5px solid var(--blue); background: var(--blue); margin-bottom: 30px; }
+  .banner-title { color: #fff; font-weight: 700; padding: 2px 15px 5px; margin: 0; font-size: 1em; }
+  .banner-body { background: #fff; padding: 15px; }
+  @media (min-width: 641px) { .banner-body { padding: 20px; } }
+  .banner-body &gt; :last-child { margin-bottom: 0; }
+  .banner-heading { font-weight: 700; font-size: 1.2em; margin-bottom: 15px; }
+
+  dl.summary { margin: 0 0 30px; }
+  .row { border-bottom: 1px solid var(--border); padding: 10px 0; }
+  .row dt { font-weight: 700; margin-bottom: 5px; } .row dd { margin: 0 0 5px; overflow-wrap: anywhere; }
+  @media (min-width: 641px) {
+    .row { display: grid; grid-template-columns: 30% 1fr auto; gap: 20px; }
+    .row dt, .row dd { margin: 0; } .row dd.act { text-align: right; }
+    dl.no-act .row { grid-template-columns: 30% 1fr; }
+  }
+  .panel { background: var(--green); color: #fff; text-align: center; padding: 25px; margin-bottom: 30px; }
+  @media (min-width: 641px) { .panel { padding: 35px; } }
+  .panel h1 { font-size: 32px; margin-bottom: 20px; }
+  @media (min-width: 641px) { .panel h1 { font-size: 48px; } }
+  .panel div { font-size: 1.25em; }
+  /* V7: GOV.UK interruption panel (Panel component, interruption variant) */
+  .panel-int { background: var(--blue); color: #fff; padding: 25px; margin-bottom: 30px; }
+  .panel-int h1 { color: #fff; margin: 0 0 20px; }
+  .panel-int p { color: #fff; }
+  .panel-int .actions { display: flex; flex-wrap: wrap; align-items: center; gap: 15px 25px; margin-top: 30px; }
+  .panel-int .btn-inv { font: inherit; background: #fff; color: var(--blue); border: 2px solid transparent; padding: 8px 10px 7px; box-shadow: 0 2px 0 #144e81; cursor: pointer; margin: 0; }
+  .panel-int .btn-inv:hover { background: #e8f1f8; }
+  .panel-int .btn-inv:focus { outline: 3px solid transparent; background: var(--focus); color: var(--text); box-shadow: 0 2px 0 var(--text); }
+  .panel-int a.inv { color: #fff; }
+  .panel-int a.inv:focus { color: var(--text); }
+  details { margin-bottom: 20px; }
+  details summary { color: var(--link); cursor: pointer; text-decoration: underline; display: inline-block; }
+  details .d-body { border-left: 5px solid var(--border); padding: 15px 0 15px 20px; margin-top: 10px; }
+  details .d-body &gt; :last-child { margin-bottom: 0; }
+
+  /* autocomplete */
+  .ac { position: relative; }
+  .ac ul { list-style: none; margin: 0; padding: 0; position: absolute; left: 0; right: 0; top: 100%; z-index: 10; background: #fff;
+    border: 2px solid var(--text); border-top: 0; max-height: 290px; overflow-y: auto; }
+  .ac li { padding: 8px 10px; border-bottom: 1px solid var(--border); cursor: pointer; }
+  .ac li:last-child { border-bottom: 0; }
+  .ac li[aria-selected=true], .ac li.opt:hover { background: var(--blue); color: #fff; }
+  .ac li.none { cursor: default; color: var(--secondary); background: var(--light); }
+  .ac ul { max-height: 300px; overflow-y: auto; }
+  /* Dropdown arrow, as in the GOV.UK accessible autocomplete with showAllValues */
+  .ac-dropdown input { padding-right: 34px; }
+  .ac-dropdown::after { content: ""; position: absolute; right: 12px; top: 17px; border: 6px solid transparent; border-top: 7px solid var(--text, #0b0c0c); pointer-events: none; }
+  /* GOV.UK input prefix */
+  .input-wrap { display: flex; align-items: stretch; }
+  .prefix { box-sizing: border-box; min-width: 40px; padding: 5px 8px; border: 2px solid #0b0c0c; border-right: 0; background: #f3f2f1; font-size: 19px; line-height: 26px; text-align: center; white-space: nowrap; }
+
+  /* prototype-only design notes */
+  .note { border: 2px dashed #8f5fc7; background: #f7f2fc; padding: 12px 15px; margin-top: 40px; font-size: 16px; line-height: 1.4; }
+  .note summary { color: #4c2c92; font-weight: 700; text-decoration: none; }
+  .note summary:focus { color: var(--text); }
+  .note .d-body { border-left: 0; padding: 5px 0 0; }
+  .note ul { padding-left: 20px; margin: 8px 0; } .note li { margin-bottom: 6px; }
+  /* v2: as-is service chrome */
+  .proto-strip { background: #0b0c0c; color: #fff; font-size: 14px; padding: 6px 0; }
+  .proto-strip strong { background: #ffdd00; color: #0b0c0c; padding: 1px 6px; margin-right: 8px; }
+  header.gov { background: #1d70b8; color: #fff; }
+  header.gov .container { display: flex; justify-content: space-between; align-items: center; padding: 12px 0; }
+  .gov-logo { font-weight: 700; font-size: 26px; letter-spacing: .5px; color: #fff; text-decoration: none; }
+  .gov-logo .dot { color: #00ffe0; }
+  .signout { color: #fff; font-weight: 700; font-size: 16px; }
+  .signout:hover { color: #fff; }
+  .svc-nav { background: #f4f8fb; border-bottom: 1px solid #8eb8dc; }
+  .svc-nav .container { display: flex; justify-content: space-between; align-items: center; padding: 12px 0; flex-wrap: wrap; gap: 8px; }
+  .svc-name { font-weight: 700; }
+  .lang { font-size: 16px; } .lang span { margin: 0 8px; color: var(--text); } .lang a { font-size: 16px; }
+  .phase .tag { background: #bbd4ea; }
+  footer.gov { background: #f4f8fb; border-top: 10px solid #1d70b8; padding: 30px 0 40px; font-size: 16px; color: var(--text); }
+  footer.gov ul { list-style: none; padding: 0; margin: 10px 0 20px; display: flex; flex-wrap: wrap; gap: 6px 20px; }
+  footer.gov .proto-links { margin-top: 20px; padding-top: 15px; border-top: 1px solid var(--border); color: var(--secondary); font-size: 14px; }
+  .asis { display: inline-block; font-size: 13px; font-weight: 700; color: #4c2c92; background: #f0e9fb; padding: 2px 8px; margin-bottom: 15px; letter-spacing: .5px; }
+  .date-inputs { display: flex; gap: 20px; }
+  .date-inputs label { font-size: 16px; }
+  .date-inputs input[type=text] { width: 3.5em; }
+  .date-inputs .yr input[type=text] { width: 5.5em; }
+  input[type=password] { font: inherit; width: 100%; height: 40px; padding: 5px; border: 2px solid var(--text); border-radius: 0; }
+  .err input[type=password] { border-color: var(--error); }
+  input[type=password]:focus { outline: 3px solid var(--focus); outline-offset: 0; box-shadow: inset 0 0 0 2px var(--text); }
+  .login-box { border: 1px solid var(--border); padding: 20px; max-width: 460px; }
+  .check { position: relative; min-height: 40px; padding-left: 40px; margin-bottom: 10px; display: flex; flex-wrap: wrap; }
+  .check input { position: absolute; left: -2px; top: -2px; width: 44px; height: 44px; margin: 0; opacity: 0; cursor: pointer; z-index: 1; }
+  .check label { padding: 7px 15px; margin: 0; cursor: pointer; }
+  .check label::before { content: ""; position: absolute; left: 0; top: 0; width: 40px; height: 40px; border: 2px solid currentColor; background: #fff; box-sizing: border-box; }
+  .check label::after { content: ""; position: absolute; left: 9px; top: 11px; width: 23px; height: 12px; border: solid; border-width: 0 0 5px 5px; transform: rotate(-45deg); opacity: 0; }
+  .check input:checked + label::after { opacity: 1; }
+  .check input:focus + label::before { border-width: 4px; box-shadow: 0 0 0 3px var(--focus); }
+  .link-btn { font: inherit; background: none; border: 0; padding: 0; color: var(--link); text-decoration: underline; cursor: pointer; }
+  .secondary-btn { background: #f3f2f1; color: var(--text); box-shadow: 0 2px 0 #929191; margin-left: 0; }
+  .secondary-btn:hover { background: #dbdad9; color: var(--text); }
+  .btn-group { display: flex; flex-wrap: wrap; gap: 0 15px; align-items: baseline; }
+  .loading { display: flex; gap: 15px; align-items: center; margin: 40px 0; }
+  .spinner { width: 40px; height: 40px; border: 5px solid #dbe6f0; border-top-color: #1d70b8; border-radius: 50%; animation: spin 1s linear infinite; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  @media (prefers-reduced-motion: reduce) { .spinner { animation: none; } }
+  .hide-notes .note { display: none; }
+  .hide-notes .note-tag { display: none; }
+
+  /* v3: legacy login screen chrome, as in the current service */
+  .legacy-head { display: none; background: #0b0c0c; color: #fff; }
+  .legacy-head &gt; .container:first-child { display: flex; align-items: center; gap: 60px; padding: 10px 0; }
+  .legacy-title { font-weight: 700; font-size: 22px; flex: 1; text-align: center; padding-right: 140px; }
+  @media (max-width: 640px) { .legacy-title { padding-right: 0; font-size: 18px; } .legacy-head &gt; .container:first-child { gap: 16px; } }
+  .legacy-bar { height: 8px; background: #1d70b8; }
+  .legacy-lang { background: #fff; text-align: right; padding: 8px 0; border-bottom: 1px solid var(--border); }
+  .legacy .legacy-head { display: block; }
+  .legacy header.gov, .legacy .svc-nav, .legacy .phase { display: none; }
+  .legacy main { background: #eef1f4; margin: 0 -15px; padding: 30px 15px; }
+  .legacy .login-box { background: #fff; }
+  .form { margin: 0; }
+  /* v7: conditional reveal, textarea */
+  .cond { margin: 0 0 10px 18px; padding-left: 33px; border-left: 4px solid var(--border); }
+  .cond-hidden { display: none; }
+  textarea { font: inherit; width: 100%; max-width: 100%; min-height: 40px; padding: 5px; border: 2px solid var(--text); border-radius: 0; resize: vertical; display: block; box-sizing: border-box; }
+  .err textarea { border-color: var(--error); }
+  textarea:focus { outline: 3px solid var(--focus); outline-offset: 0; box-shadow: inset 0 0 0 2px var(--text); }
+  legend h2.h-m { margin: 0; }
+  input[type=file] { font: inherit; font-size: 16px; padding: 5px 0; max-width: 100%; display: block; }
+  input[type=file]:focus { outline: 3px solid var(--focus); outline-offset: 2px; }
+  .err input[type=file] { padding: 5px; border: 2px solid var(--error); }
+
+&lt;/style&gt;
+&lt;/head&gt;
+&lt;body class="hide-notes"&gt;
+&lt;a href="#main" class="skip"&gt;Skip to main content&lt;/a&gt;
+&lt;div class="proto-strip"&gt;&lt;div class="container"&gt;&lt;strong&gt;PROTOTYPE&lt;/strong&gt;SLC overseas repayment verification prototype V8.2. For research only – this is not a real service and nothing you enter is saved or sent.&lt;/div&gt;&lt;/div&gt;
+&lt;div class="legacy-head" aria-hidden="false"&gt;&lt;div class="container"&gt;&lt;span class="gov-logo"&gt;GOV.UK&lt;/span&gt;&lt;span class="legacy-title"&gt;Update your employment details&lt;/span&gt;&lt;/div&gt;&lt;div class="container legacy-bar"&gt;&lt;/div&gt;&lt;div class="container legacy-lang"&gt;&lt;a href="#" onclick="return false"&gt;Cymraeg&lt;/a&gt;&lt;/div&gt;&lt;/div&gt;
+&lt;header class="gov" role="banner"&gt;&lt;div class="container"&gt;
+  &lt;span class="gov-logo"&gt;GOV&lt;span class="dot"&gt;.&lt;/span&gt;UK&lt;/span&gt;
+  &lt;a href="#" class="signout" id="signout" hidden&gt;Sign out&lt;/a&gt;
+&lt;/div&gt;&lt;/header&gt;
+&lt;div class="svc-nav"&gt;&lt;div class="container"&gt;
+  &lt;span class="svc-name" id="svc-name"&gt;Update your employment details&lt;/span&gt;
+  &lt;span class="lang"&gt;English&lt;span&gt;|&lt;/span&gt;&lt;a href="#" onclick="return false"&gt;Cymraeg&lt;/a&gt;&lt;/span&gt;
+&lt;/div&gt;&lt;/div&gt;
+&lt;div class="container"&gt;
+  &lt;div class="phase"&gt;&lt;strong class="tag"&gt;Beta&lt;/strong&gt;&lt;span&gt;This is a new service. Help us improve it and &lt;a href="#" onclick="return false"&gt;give your feedback (opens in new tab)&lt;/a&gt;.&lt;/span&gt;&lt;/div&gt;
+  &lt;main id="main" role="main"&gt;&lt;div class="two-thirds" id="app"&gt;&lt;/div&gt;&lt;/main&gt;
+&lt;/div&gt;
+&lt;footer class="gov" role="contentinfo"&gt;&lt;div class="container"&gt;
+  The following links open in a new tab:
+  &lt;ul&gt;&lt;li&gt;&lt;a href="#" onclick="return false"&gt;Cookies&lt;/a&gt;&lt;/li&gt;&lt;li&gt;&lt;a href="#" onclick="return false"&gt;e-Privacy&lt;/a&gt;&lt;/li&gt;&lt;li&gt;&lt;a href="#" onclick="return false"&gt;Terms of Use&lt;/a&gt;&lt;/li&gt;&lt;li&gt;&lt;a href="#" onclick="return false"&gt;Security&lt;/a&gt;&lt;/li&gt;&lt;li&gt;&lt;a href="#" onclick="return false"&gt;Accessibility&lt;/a&gt;&lt;/li&gt;&lt;li&gt;&lt;a href="#" onclick="return false"&gt;Feedback&lt;/a&gt;&lt;/li&gt;&lt;/ul&gt;
+  &lt;p style="margin:0 0 10px"&gt;Built by the &lt;a href="#" onclick="return false"&gt;Student Loans Company&lt;/a&gt;&lt;/p&gt;
+  &lt;p style="margin:0"&gt;&lt;strong&gt;OGL&lt;/strong&gt; All content is available under the &lt;a href="#" onclick="return false"&gt;Open Government Licence v3.0&lt;/a&gt;, except where otherwise stated · &lt;a href="#" onclick="return false"&gt;© Crown copyright&lt;/a&gt;&lt;/p&gt;
+  &lt;div class="proto-links"&gt;Prototype for research. Salary ranges, exchange rates and timescales are illustrative. &lt;a href="#" id="toggle-notes"&gt;Show design notes&lt;/a&gt; · &lt;a href="#" id="start-again"&gt;Start again&lt;/a&gt;&lt;/div&gt;
+&lt;/div&gt;&lt;/footer&gt;
+&lt;script&gt;
+/* ===================== Illustrative data ===================== */
+// [country, currency, price-level band (illustrative)]
+const COUNTRIES = [
+ ["Australia","AUD",1.1],["Austria","EUR",1],["Belgium","EUR",1],["Brazil","BRL",.5],["Canada","CAD",1],["China","CNY",.6],
+ ["Cyprus","EUR",.8],["Czechia","CZK",.7],["Denmark","DKK",1.2],["Egypt","EGP",.2],["Finland","EUR",1.1],["France","EUR",1],
+ ["Germany","EUR",1],["Ghana","GHS",.3],["Greece","EUR",.7],["Hong Kong","HKD",1],["India","INR",.3],["Indonesia","IDR",.3],
+ ["Ireland","EUR",1.1],["Israel","ILS",1.1],["Italy","EUR",.9],["Japan","JPY",.9],["Kenya","KES",.4],["Malaysia","MYR",.4],
+ ["Malta","EUR",.8],["Mexico","MXN",.5],["Netherlands","EUR",1.1],["New Zealand","NZD",1],["Nigeria","NGN",.3],["Norway","NOK",1.2],
+ ["Pakistan","PKR",.2],["Philippines","PHP",.3],["Poland","PLN",.6],["Portugal","EUR",.8],["Qatar","QAR",.9],["Saudi Arabia","SAR",.7],
+ ["Singapore","SGD",1.1],["South Africa","ZAR",.5],["South Korea","KRW",.9],["Spain","EUR",.8],["Sweden","SEK",1.1],["Switzerland","CHF",1.4],
+ ["Thailand","THB",.4],["Turkey","TRY",.4],["United Arab Emirates","AED",.9],["United States","USD",1.2],["Vietnam","VND",.3]
+];
+const EXPERIMENT_COUNTRIES = ["Australia","Canada","Germany","United Arab Emirates","United States"];   // 27 November board
+// currency: [name, GBP per 1 unit (illustrative)]
+const CUR = {GBP:["Pounds sterling",1],AUD:["Australian dollars",.51],EUR:["Euros",.87],BRL:["Brazilian reais",.14],CAD:["Canadian dollars",.55],
+ CNY:["Chinese yuan",.105],CZK:["Czech koruna",.036],DKK:["Danish kroner",.117],EGP:["Egyptian pounds",.016],GHS:["Ghanaian cedis",.07],
+ HKD:["Hong Kong dollars",.098],INR:["Indian rupees",.0086],IDR:["Indonesian rupiah",.000046],ILS:["Israeli shekels",.22],JPY:["Japanese yen",.005],
+ KES:["Kenyan shillings",.0059],MYR:["Malaysian ringgit",.18],MXN:["Mexican pesos",.041],NZD:["New Zealand dollars",.45],NGN:["Nigerian naira",.0005],
+ NOK:["Norwegian kroner",.075],PKR:["Pakistani rupees",.0027],PHP:["Philippine pesos",.013],PLN:["Polish zloty",.205],QAR:["Qatari riyals",.21],
+ SAR:["Saudi riyals",.2],SGD:["Singapore dollars",.58],ZAR:["South African rand",.043],KRW:["South Korean won",.00054],SEK:["Swedish kronor",.08],
+ CHF:["Swiss francs",.95],THB:["Thai baht",.023],TRY:["Turkish lira",.018],AED:["UAE dirhams",.21],USD:["US dollars",.76],VND:["Vietnamese dong",.00003]};
+// [job title, typical full-time low £k, high £k (UK-equivalent, illustrative), other words people search for]
+const JOBS = [
+ ["Accountant",30,75,"finance cpa bookkeeping"],["Actor",12,60,"performer"],["Administrator",20,35,"admin office clerk"],["Architect",32,80,""],
+ ["Au pair",8,20,"nanny childcare"],["Barista",17,27,"coffee cafe"],["Bartender",17,30,"bar staff barman barmaid"],["Biomedical scientist",28,60,"lab"],
+ ["Bookkeeper",22,40,"accounts"],["Bricklayer",25,50,"builder"],["Business analyst",35,80,"ba"],["Care worker",18,30,"carer support worker"],
+ ["Carpenter",24,48,"joiner"],["Chef",20,50,"cook kitchen"],["Civil engineer",30,75,""],["Cleaner",16,26,"housekeeper janitor"],
+ ["Consultant",35,120,"management adviser"],["Content creator",12,70,"influencer youtuber"],["Copywriter",24,55,"writer"],
+ ["Customer service adviser",19,32,"call centre support agent"],["Data analyst",28,65,"analytics"],["Data scientist",40,100,"machine learning"],
+ ["Delivery driver",18,34,"courier rider"],["Dentist",50,140,""],["Designer",25,65,"graphic ux ui"],["Doctor",40,150,"gp physician medical surgeon"],
+ ["Electrician",26,55,"sparky"],["Engineer",30,80,"mechanical electrical"],["English language teacher",14,40,"tefl esl tesol tutor"],
+ ["Events coordinator",22,42,"event planner"],["Farm worker",16,30,"fruit picker agriculture"],["Financial analyst",35,100,"finance investment"],
+ ["Fitness instructor",16,40,"personal trainer pt gym"],["Flight attendant",20,45,"cabin crew air steward"],["Hairdresser",16,35,"barber stylist"],
+ ["Hotel receptionist",18,30,"front desk"],["HR adviser",26,55,"human resources people"],["Investment banker",60,250,"banking"],
+ ["IT support technician",22,45,"helpdesk"],["Journalist",22,60,"reporter editor"],["Lawyer",40,160,"solicitor attorney barrister legal"],
+ ["Lecturer",35,80,"professor academic university"],["Marketing manager",32,80,"brand"],["Marketing executive",22,40,"digital social media"],
+ ["Mechanic",22,45,"vehicle technician"],["Midwife",28,55,""],["Musician",10,60,"singer dj"],["Nurse",26,55,"rn registered nursing"],
+ ["Operations manager",35,90,""],["Paramedic",28,50,"ambulance emt"],["Pharmacist",38,75,"chemist"],["Photographer",15,50,""],
+ ["Physiotherapist",28,60,"physio"],["Pilot",50,180,"airline first officer captain"],["Plumber",26,55,""],["Product manager",45,110,"pm"],
+ ["Project manager",35,90,"pm programme"],["Recruitment consultant",24,70,"recruiter headhunter"],["Research scientist",30,70,"researcher postdoc"],
+ ["Restaurant manager",25,48,""],["Retail assistant",17,27,"shop sales assistant cashier"],["Sales executive",24,70,"account manager rep"],
+ ["Secondary school teacher",28,60,"high school"],["Primary school teacher",26,55,"elementary"],["Security guard",19,32,""],
+ ["Ski instructor",12,35,"snowboard seasonal"],["Social worker",28,50,""],["Software developer",30,90,"software engineer programmer coder web developer"],
+ ["Teaching assistant",15,26,"ta classroom"],["Tour guide",14,32,"travel rep"],["Translator",20,50,"interpreter"],["Veterinary surgeon",35,85,"vet"],
+ ["Waiter or waitress",16,28,"server waiting staff front of house"],["Warehouse operative",19,30,"picker packer"],["Youth worker",20,35,""]
+];
+// V5 (29 November): ISCO-08 unit group for each job title (stored with the answer, never shown to customers). '?' = best match, to confirm.
+const ISCO_MAJOR = {1:"Managers",2:"Professionals",3:"Technicians and associate professionals",4:"Clerical support workers",5:"Service and sales workers",6:"Skilled agricultural, forestry and fishery workers",7:"Craft and related trades workers",8:"Plant and machine operators, and assemblers",9:"Elementary occupations"};
+const ISCO = {"Accountant":["2411","Accountants"],"Actor":["2655","Actors"],"Administrator":["4110?","General office clerks"],"Architect":["2161","Building architects"],"Au pair":["5311","Child care workers"],"Barista":["5132?","Bartenders"],"Bartender":["5132","Bartenders"],"Biomedical scientist":["2131?","Biologists, botanists, zoologists and related professionals"],"Bookkeeper":["4311","Accounting and bookkeeping clerks"],"Bricklayer":["7112","Bricklayers and related workers"],"Business analyst":["2421","Management and organization analysts"],"Care worker":["5322","Home-based personal care workers"],"Carpenter":["7115","Carpenters and joiners"],"Chef":["3434","Chefs"],"Civil engineer":["2142","Civil engineers"],"Cleaner":["9112","Cleaners and helpers in offices, hotels and other establishments"],"Consultant":["2421?","Management and organization analysts"],"Content creator":["2641?","Authors and related writers"],"Copywriter":["2641","Authors and related writers"],"Customer service adviser":["4222","Contact centre information clerks"],"Data analyst":["2511?","Systems analysts"],"Data scientist":["2511?","Systems analysts"],"Delivery driver":["8322","Car, taxi and van drivers"],"Dentist":["2261","Dentists"],"Designer":["2166","Graphic and multimedia designers"],"Doctor":["2211","Generalist medical practitioners"],"Electrician":["7411","Building and related electricians"],"Engineer":["2149?","Engineering professionals not elsewhere classified"],"English language teacher":["2353","Other language teachers"],"Events coordinator":["3332","Conference and event planners"],"Farm worker":["9211?","Crop farm labourers"],"Financial analyst":["2413","Financial analysts"],"Fitness instructor":["3423","Fitness and recreation instructors and program leaders"],"Flight attendant":["5111","Travel attendants and travel stewards"],"Hairdresser":["5141","Hairdressers"],"Hotel receptionist":["4224","Hotel receptionists"],"HR adviser":["2423","Personnel and careers professionals"],"Investment banker":["2412?","Financial and investment advisers"],"IT support technician":["3512","Information and communications technology user support technicians"],"Journalist":["2642","Journalists"],"Lawyer":["2611","Lawyers"],"Lecturer":["2310","University and higher education teachers"],"Marketing manager":["1221","Sales and marketing managers"],"Marketing executive":["2431","Advertising and marketing professionals"],"Mechanic":["7231","Motor vehicle mechanics and repairers"],"Midwife":["2222","Midwifery professionals"],"Musician":["2652","Musicians, singers and composers"],"Nurse":["2221","Nursing professionals"],"Operations manager":["1219?","Business services and administration managers not elsewhere classified"],"Paramedic":["3258","Ambulance workers"],"Pharmacist":["2262","Pharmacists"],"Photographer":["3431","Photographers"],"Physiotherapist":["2264","Physiotherapists"],"Pilot":["3153","Aircraft pilots and related associate professionals"],"Plumber":["7126","Plumbers and pipe fitters"],"Product manager":["1219?","Business services and administration managers not elsewhere classified"],"Project manager":["1219?","Business services and administration managers not elsewhere classified"],"Recruitment consultant":["3333","Employment agents and contractors"],"Research scientist":["2131?","Biologists, botanists, zoologists and related professionals"],"Restaurant manager":["1412","Restaurant managers"],"Retail assistant":["5223","Shop sales assistants"],"Sales executive":["3322","Commercial sales representatives"],"Secondary school teacher":["2330","Secondary education teachers"],"Primary school teacher":["2341","Primary school teachers"],"Security guard":["5414","Security guards"],"Ski instructor":["3423","Fitness and recreation instructors and program leaders"],"Social worker":["2635","Social work and counselling professionals"],"Software developer":["2512","Software developers"],"Teaching assistant":["5312","Teachers’ aides"],"Tour guide":["5113","Travel guides"],"Translator":["2643","Translators, interpreters and other linguists"],"Veterinary surgeon":["2250","Veterinarians"],"Waiter or waitress":["5131","Waiters"],"Warehouse operative":["9333?","Freight handlers"],"Youth worker":["3412?","Social work associate professionals"]};
+const INDUSTRIES = ["Arts, entertainment and sport","Banking, finance and insurance",
+ "Building and construction","Charity and not-for-profit","Education and childcare","Energy, water and utilities","Farming, forestry and fishing",
+ "Government and public services","Hair, beauty and personal services","Health and social care","Hospitality (hotels, restaurants, bars and catering)","IT, software and telecoms","Law and legal services",
+ "Manufacturing and engineering","Marketing, advertising and media","Mining, oil and gas","Property and real estate","Science and research",
+ "Shops, retail and wholesale","Tourism and travel","Transport, delivery and storage","Other"];
+
+// Other words customers use, so the right industry is found when they type them
+const INDUSTRY_ALT = {
+  "Hospitality (hotels, restaurants, bars and catering)":"bar pub bartender hotel restaurant cafe café catering food drink accommodation hostel",
+  "Charity and not-for-profit":"charity ngo non-profit nonprofit foundation",
+  "Education and childcare":"school university college teaching nursery",
+  "Health and social care":"hospital clinic nhs care home nursing",
+  "IT, software and telecoms":"tech technology computing software",
+  "Shops, retail and wholesale":"shop store supermarket",
+  "Banking, finance and insurance":"bank accounting",
+  "Transport, delivery and storage":"logistics warehouse shipping airline courier"
+};
+
+/* ===================== Accessible autocomplete ===================== */
+function autocomplete(input, items, opts) {   // items: [{label, alt}]
+  const wrap = input.parentElement, list = document.createElement("ul"), status = document.createElement("div");
+  list.id = input.id + "-list"; list.setAttribute("role", "listbox"); list.hidden = true;
+  status.className = "vh"; status.setAttribute("aria-live", "polite");
+  wrap.append(list, status);
+  Object.entries({role:"combobox","aria-autocomplete":"list","aria-expanded":"false","aria-controls":list.id,autocomplete:"off",autocapitalize:"none",spellcheck:"false"}).forEach(([k,v]) =&gt; input.setAttribute(k,v));
+  let active = -1, shown = [];
+  const close = () =&gt; { list.hidden = true; input.setAttribute("aria-expanded","false"); input.removeAttribute("aria-activedescendant"); active = -1; };
+  const pick = i =&gt; { input.value = shown[i].label; close(); status.textContent = shown[i].label + " selected"; };
+  const mark = () =&gt; { [...list.children].forEach((li,i) =&gt; li.setAttribute("aria-selected", i === active)); if (active &gt;= 0) { input.setAttribute("aria-activedescendant", list.children[active].id); list.children[active].scrollIntoView({block:"nearest"}); } };
+  const noneText = () =&gt; typeof opts.none === "function" ? opts.none(input.value.trim()) : opts.none;
+  function search() {
+    const q = input.value.trim().toLowerCase();
+    if (q.length &lt; opts.min) return close();
+    const score = it =&gt; { const l = it.label.toLowerCase();
+      if (!q) return 1; if (l.startsWith(q)) return 0;
+      if (l.split(/[\s,()-]+/).some(w =&gt; w.startsWith(q))) return 1;
+      if ((it.alt||"").split(" ").some(w =&gt; w.startsWith(q)) || (q.length &gt; 3 &amp;&amp; (it.alt||"").includes(q))) return 2;
+      return l.includes(q) &amp;&amp; q.length &gt; 2 ? 3 : 9; };
+    shown = items.map(it =&gt; [score(it), it]).filter(x =&gt; x[0] &lt; 9).sort((a,b) =&gt; a[0]-b[0]).slice(0, opts.max || 8).map(x =&gt; x[1]);
+    if (opts.always) { const a = items.find(it =&gt; it.label === opts.always); shown = shown.filter(it =&gt; it !== a).concat(a ? [a] : []); }   // V7: 'Other' is always last and always shown
+    active = -1;
+    list.innerHTML = shown.length ? shown.map((it,i) =&gt; `&lt;li class="opt" role="option" id="${list.id}-${i}" aria-selected="false"&gt;${esc(it.label)}&lt;/li&gt;`).join("")
+      : `&lt;li class="none" role="presentation"&gt;${noneText()}&lt;/li&gt;`;
+    list.hidden = false; input.setAttribute("aria-expanded","true");
+    status.textContent = shown.length ? shown.length + " suggestion" + (shown.length &gt; 1 ? "s" : "") + " available. Use up and down arrow keys to choose." : noneText().replace(/&lt;[^&gt;]+&gt;/g, "");
+  }
+  input.addEventListener("input", search);
+  input.addEventListener("focus", () =&gt; { if (opts.min === 0 &amp;&amp; !input.value) search(); });
+  input.addEventListener("click", () =&gt; { if (opts.min === 0 &amp;&amp; list.hidden) search(); });
+  input.addEventListener("keydown", e =&gt; {
+    if (e.key === "ArrowDown" || e.key === "ArrowUp") { if (list.hidden) search(); if (!shown.length) return; e.preventDefault();
+      active = e.key === "ArrowDown" ? Math.min(active+1, shown.length-1) : Math.max(active-1, 0); mark(); }
+    else if (e.key === "Enter" &amp;&amp; !list.hidden &amp;&amp; active &gt;= 0) { e.preventDefault(); pick(active); }
+    else if (e.key === "Escape") close();
+  });
+  list.addEventListener("mousedown", e =&gt; { const li = e.target.closest("li.opt"); if (li) { e.preventDefault(); pick([...list.children].indexOf(li)); } });
+  input.addEventListener("blur", () =&gt; setTimeout(close, 100));
+}
+
+
+/* ===================== Prototype settings ===================== */
+const WORK = {
+  full:   {label:"Full time", hint:"You usually work 35 hours or more a week", phrase:"working full time as", f:[1,1]},
+  part:   {label:"Part time", hint:"You usually work fewer than 35 hours a week", phrase:"working part time as", f:[.2,.65]},
+  casual: {label:"Irregular hours", hint:"Your hours change from week to week, or you only work when you’re needed. For example, casual, zero-hours, seasonal or agency work", phrase:"working irregular hours as", f:[.05,.65]}
+}
+const EMP = {none:"Not working", employed:"Employed (including parental leave)", self:"Self-employed / Freelance", mixed:"Employed and self-employed / freelance"};
+const EMP_HINT = {mixed:"For example, you have a full time job and also do some freelance work or run your own business"};
+const PERSON = {email:"alex.morgan@example.com", mobile:"Not provided", home:"020 7946 0000", address:["1 Example Street","Kelham Island","Sheffield","S3 8AA"]};
+
+/* ===================== State and helpers ===================== */
+let S = {}, errors = [], notesHidden = true;
+// V8.1: the 50/50 randomisation and the 10% risk sample are NOT simulated, so every path is repeatable (live only: routing-rules R-12, R-13).
+const $ = (s, r=document) =&gt; r.querySelector(s);
+const esc = s =&gt; String(s ?? "").replace(/[&amp;&lt;&gt;"']/g, c =&gt; ({"&amp;":"&amp;amp;","&lt;":"&amp;lt;","&gt;":"&amp;gt;",'"':"&amp;quot;","'":"&amp;#39;"}[c]));
+const country = () =&gt; COUNTRIES.find(c =&gt; c[0] === S.country);
+const job = () =&gt; JOBS.find(j =&gt; j[0].toLowerCase() === (S.jobTitle||"").toLowerCase());
+const money = (n, cur) =&gt; new Intl.NumberFormat("en-GB", {style:"currency", currency:cur, maximumFractionDigits: Number.isInteger(n)?0:2, minimumFractionDigits: Number.isInteger(n)?0:2}).format(n);
+const annualGBP = () =&gt; S.amount * CUR[S.currency][1];
+const dateFrom = (d, m, y) =&gt; { d = +d; m = +m; y = +y; const dt = new Date(y, m-1, d);
+  return (y &gt; 1900 &amp;&amp; dt.getFullYear() === y &amp;&amp; dt.getMonth() === m-1 &amp;&amp; dt.getDate() === d) ? dt : null; };
+const MONTHS = ["January","February","March","April","May","June","July","August","September","October","November","December"];
+const leftDate = () =&gt; dateFrom(S.leftD, S.leftM, S.leftY);
+const startDate = () =&gt; dateFrom(S.startD, S.startM, S.startY);
+const fmtDate = d =&gt; d ? `${d.getDate()} ${MONTHS[d.getMonth()]} ${d.getFullYear()}` : "";
+const leftText = () =&gt; fmtDate(leftDate());
+const today0 = () =&gt; { const t = new Date(); t.setHours(0,0,0,0); return t; };
+const notStarted = () =&gt; S.started === "no";
+
+// V6 (orange sticky): country-specific income data set. Country -&gt; job title in the country data set -&gt; income range
+// (annual gross, full time, local currency). ILLUSTRATIVE ONLY – the live service uses the SLC-approved source (for example ILOSTAT, ISCO-08).
+const COUNTRY_INCOME = {"Australia":{"currency":"AUD","rows":[["Accountant","2411",64500,162000],["Actor","2655",26000,129500],["Administrator","4110",43000,75500],["Architect","2161",69000,172500],["Au pair","5311",17500,43000],["Barista","5132",36500,58000],["Bartender","5132",36500,64500],["Biomedical scientist","2131",60500,129500],["Bookkeeper","4311",47500,86500],["Bricklayer","7112",54000,108000],["Business analyst","2421",75500,172500],["Care worker","5322",39000,64500],["Carpenter","7115",52000,103500],["Chef","3434",43000,108000],["Civil engineer","2142",64500,162000],["Cleaner","9112",34500,56000],["Consultant","2421",75500,259000],["Copywriter","2641",52000,118500],["Customer service adviser","4222",41000,69000],["Data analyst","2511",60500,140000],["Data scientist","2511",86500,215500],["Delivery driver","8322",39000,73500],["Dentist","2261",108000,302000],["Designer","2166",54000,140000],["Doctor","2211",86500,323500],["Electrician","7411",56000,118500],["Engineer","2149",64500,172500],["English language teacher","2353",30000,86500],["Events coordinator","3332",47500,90500],["Farm worker","9211",34500,64500],["Financial analyst","2413",75500,215500],["Fitness instructor","3423",34500,86500],["Flight attendant","5111",43000,97000],["Hairdresser","5141",34500,75500],["Hotel receptionist","4224",39000,64500],["HR adviser","2423",56000,118500],["Investment banker","2412",129500,539000],["IT support technician","3512",47500,97000],["Journalist","2642",47500,129500],["Lawyer","2611",86500,345000],["Lecturer","2310",75500,172500],["Marketing manager","1221",69000,172500],["Marketing executive","2431",47500,86500],["Mechanic","7231",47500,97000],["Midwife","2222",60500,118500],["Musician","2652",21500,129500],["Nurse","2221",56000,118500],["Operations manager","1219",75500,194000],["Paramedic","3258",60500,108000],["Pharmacist","2262",82000,162000],["Photographer","3431",32500,108000],["Physiotherapist","2264",60500,129500],["Pilot","3153",108000,388000],["Plumber","7126",56000,118500],["Product manager","1219",97000,237500],["Project manager","1219",75500,194000],["Recruitment consultant","3333",52000,151000],["Research scientist","2131",64500,151000],["Restaurant manager","1412",54000,103500],["Retail assistant","5223",36500,58000],["Sales executive","3322",52000,151000],["Secondary school teacher","2330",60500,129500],["Primary school teacher","2341",56000,118500],["Security guard","5414",41000,69000],["Ski instructor","3423",26000,75500],["Social worker","2635",60500,108000],["Software developer","2512",64500,194000],["Teaching assistant","5312",32500,56000],["Tour guide","5113",30000,69000],["Translator","2643",43000,108000],["Veterinary surgeon","2250",75500,183500],["Waiter or waitress","5131",34500,60500],["Warehouse operative","9333",41000,64500],["Youth worker","3412",43000,75500]]},"Canada":{"currency":"CAD","rows":[["Accountant","2411",54500,136500],["Actor","2655",22000,109000],["Administrator","4110",36500,63500],["Architect","2161",58000,145500],["Au pair","5311",14500,36500],["Barista","5132",31000,49000],["Bartender","5132",31000,54500],["Biomedical scientist","2131",51000,109000],["Bookkeeper","4311",40000,72500],["Bricklayer","7112",45500,91000],["Business analyst","2421",63500,145500],["Care worker","5322",32500,54500],["Carpenter","7115",43500,87500],["Chef","3434",36500,91000],["Civil engineer","2142",54500,136500],["Cleaner","9112",29000,47500],["Consultant","2421",63500,218000],["Copywriter","2641",43500,100000],["Customer service adviser","4222",34500,58000],["Data analyst","2511",51000,118000],["Data scientist","2511",72500,182000],["Delivery driver","8322",32500,62000],["Dentist","2261",91000,254500],["Designer","2166",45500,118000],["Doctor","2211",72500,272500],["Electrician","7411",47500,100000],["Engineer","2149",54500,145500],["English language teacher","2353",25500,72500],["Events coordinator","3332",40000,76500],["Farm worker","9211",29000,54500],["Financial analyst","2413",63500,182000],["Fitness instructor","3423",29000,72500],["Flight attendant","5111",36500,82000],["Hairdresser","5141",29000,63500],["Hotel receptionist","4224",32500,54500],["HR adviser","2423",47500,100000],["Investment banker","2412",109000,454500],["IT support technician","3512",40000,82000],["Journalist","2642",40000,109000],["Lawyer","2611",72500,291000],["Lecturer","2310",63500,145500],["Marketing manager","1221",58000,145500],["Marketing executive","2431",40000,72500],["Mechanic","7231",40000,82000],["Midwife","2222",51000,100000],["Musician","2652",18000,109000],["Nurse","2221",47500,100000],["Operations manager","1219",63500,163500],["Paramedic","3258",51000,91000],["Pharmacist","2262",69000,136500],["Photographer","3431",27500,91000],["Physiotherapist","2264",51000,109000],["Pilot","3153",91000,327500],["Plumber","7126",47500,100000],["Product manager","1219",82000,200000],["Project manager","1219",63500,163500],["Recruitment consultant","3333",43500,127500],["Research scientist","2131",54500,127500],["Restaurant manager","1412",45500,87500],["Retail assistant","5223",31000,49000],["Sales executive","3322",43500,127500],["Secondary school teacher","2330",51000,109000],["Primary school teacher","2341",47500,100000],["Security guard","5414",34500,58000],["Ski instructor","3423",22000,63500],["Social worker","2635",51000,91000],["Software developer","2512",54500,163500],["Teaching assistant","5312",27500,47500],["Tour guide","5113",25500,58000],["Translator","2643",36500,91000],["Veterinary surgeon","2250",63500,154500],["Waiter or waitress","5131",29000,51000],["Warehouse operative","9333",34500,54500],["Youth worker","3412",36500,63500]]},"Germany":{"currency":"EUR","rows":[["Accountant","2411",34500,86000],["Actor","2655",14000,69000],["Administrator","4110",23000,40000],["Architect","2161",37000,92000],["Barista","5132",19500,31000],["Bartender","5132",19500,34500],["Biomedical scientist","2131",32000,69000],["Bookkeeper","4311",25500,46000],["Bricklayer","7112",28500,57500],["Business analyst","2421",40000,92000],["Care worker","5322",20500,34500],["Carpenter","7115",27500,55000],["Chef","3434",23000,57500],["Civil engineer","2142",34500,86000],["Cleaner","9112",18500,30000],["Consultant","2421",40000,138000],["Copywriter","2641",27500,63000],["Customer service adviser","4222",22000,37000],["Data analyst","2511",32000,74500],["Data scientist","2511",46000,115000],["Delivery driver","8322",20500,39000],["Dentist","2261",57500,161000],["Designer","2166",28500,74500],["Doctor","2211",46000,172500],["Electrician","7411",30000,63000],["Engineer","2149",34500,92000],["English language teacher","2353",16000,46000],["Events coordinator","3332",25500,48500],["Farm worker","9211",18500,34500],["Financial analyst","2413",40000,115000],["Fitness instructor","3423",18500,46000],["Flight attendant","5111",23000,51500],["Hairdresser","5141",18500,40000],["Hotel receptionist","4224",20500,34500],["HR adviser","2423",30000,63000],["Investment banker","2412",69000,287500],["IT support technician","3512",25500,51500],["Journalist","2642",25500,69000],["Lawyer","2611",46000,184000],["Lecturer","2310",40000,92000],["Marketing manager","1221",37000,92000],["Marketing executive","2431",25500,46000],["Mechanic","7231",25500,51500],["Midwife","2222",32000,63000],["Musician","2652",11500,69000],["Nurse","2221",30000,63000],["Operations manager","1219",40000,103500],["Paramedic","3258",32000,57500],["Pharmacist","2262",43500,86000],["Photographer","3431",17000,57500],["Physiotherapist","2264",32000,69000],["Pilot","3153",57500,207000],["Plumber","7126",30000,63000],["Product manager","1219",51500,126500],["Project manager","1219",40000,103500],["Recruitment consultant","3333",27500,80500],["Research scientist","2131",34500,80500],["Restaurant manager","1412",28500,55000],["Retail assistant","5223",19500,31000],["Sales executive","3322",27500,80500],["Secondary school teacher","2330",32000,69000],["Primary school teacher","2341",30000,63000],["Security guard","5414",22000,37000],["Ski instructor","3423",14000,40000],["Social worker","2635",32000,57500],["Software developer","2512",34500,103500],["Teaching assistant","5312",17000,30000],["Tour guide","5113",16000,37000],["Translator","2643",23000,57500],["Veterinary surgeon","2250",40000,97500],["Waiter or waitress","5131",18500,32000],["Warehouse operative","9333",22000,34500],["Youth worker","3412",23000,40000]]},"United Arab Emirates":{"currency":"AED","rows":[["Accountant","2411",128500,321500],["Actor","2655",51500,257000],["Administrator","4110",85500,150000],["Architect","2161",137000,343000],["Barista","5132",73000,115500],["Bartender","5132",73000,128500],["Biomedical scientist","2131",120000,257000],["Bookkeeper","4311",94500,171500],["Bricklayer","7112",107000,214500],["Business analyst","2421",150000,343000],["Care worker","5322",77000,128500],["Carpenter","7115",103000,205500],["Chef","3434",85500,214500],["Civil engineer","2142",128500,321500],["Cleaner","9112",68500,111500],["Consultant","2421",150000,514500],["Copywriter","2641",103000,235500],["Customer service adviser","4222",81500,137000],["Data analyst","2511",120000,278500],["Data scientist","2511",171500,428500],["Delivery driver","8322",77000,145500],["Dentist","2261",214500,600000],["Designer","2166",107000,278500],["Doctor","2211",171500,643000],["Electrician","7411",111500,235500],["Engineer","2149",128500,343000],["English language teacher","2353",60000,171500],["Events coordinator","3332",94500,180000],["Financial analyst","2413",150000,428500],["Fitness instructor","3423",68500,171500],["Flight attendant","5111",85500,193000],["Hairdresser","5141",68500,150000],["Hotel receptionist","4224",77000,128500],["HR adviser","2423",111500,235500],["Investment banker","2412",257000,1071500],["IT support technician","3512",94500,193000],["Journalist","2642",94500,257000],["Lawyer","2611",171500,685500],["Lecturer","2310",150000,343000],["Marketing manager","1221",137000,343000],["Marketing executive","2431",94500,171500],["Mechanic","7231",94500,193000],["Midwife","2222",120000,235500],["Musician","2652",43000,257000],["Nurse","2221",111500,235500],["Operations manager","1219",150000,385500],["Paramedic","3258",120000,214500],["Pharmacist","2262",163000,321500],["Photographer","3431",64500,214500],["Physiotherapist","2264",120000,257000],["Pilot","3153",214500,771500],["Plumber","7126",111500,235500],["Product manager","1219",193000,471500],["Project manager","1219",150000,385500],["Recruitment consultant","3333",103000,300000],["Research scientist","2131",128500,300000],["Restaurant manager","1412",107000,205500],["Retail assistant","5223",73000,115500],["Sales executive","3322",103000,300000],["Secondary school teacher","2330",120000,257000],["Primary school teacher","2341",111500,235500],["Security guard","5414",81500,137000],["Social worker","2635",120000,214500],["Software developer","2512",128500,385500],["Teaching assistant","5312",64500,111500],["Tour guide","5113",60000,137000],["Translator","2643",85500,214500],["Veterinary surgeon","2250",150000,364500],["Waiter or waitress","5131",68500,120000],["Warehouse operative","9333",81500,128500],["Youth worker","3412",85500,150000]]},"United States":{"currency":"USD","rows":[["Accountant","2411",47500,118500],["Actor","2655",19000,94500],["Administrator","4110",31500,55500],["Architect","2161",50500,126500],["Au pair","5311",12500,31500],["Barista","5132",27000,42500],["Bartender","5132",27000,47500],["Biomedical scientist","2131",44000,94500],["Bookkeeper","4311",34500,63000],["Bricklayer","7112",39500,79000],["Business analyst","2421",55500,126500],["Care worker","5322",28500,47500],["Carpenter","7115",38000,76000],["Chef","3434",31500,79000],["Civil engineer","2142",47500,118500],["Cleaner","9112",25500,41000],["Consultant","2421",55500,189500],["Copywriter","2641",38000,87000],["Customer service adviser","4222",30000,50500],["Data analyst","2511",44000,102500],["Data scientist","2511",63000,158000],["Delivery driver","8322",28500,53500],["Dentist","2261",79000,221000],["Designer","2166",39500,102500],["Doctor","2211",63000,237000],["Electrician","7411",41000,87000],["Engineer","2149",47500,126500],["English language teacher","2353",22000,63000],["Events coordinator","3332",34500,66500],["Farm worker","9211",25500,47500],["Financial analyst","2413",55500,158000],["Fitness instructor","3423",25500,63000],["Flight attendant","5111",31500,71000],["Hairdresser","5141",25500,55500],["Hotel receptionist","4224",28500,47500],["HR adviser","2423",41000,87000],["Investment banker","2412",94500,394500],["IT support technician","3512",34500,71000],["Journalist","2642",34500,94500],["Lawyer","2611",63000,252500],["Lecturer","2310",55500,126500],["Marketing manager","1221",50500,126500],["Marketing executive","2431",34500,63000],["Mechanic","7231",34500,71000],["Midwife","2222",44000,87000],["Musician","2652",16000,94500],["Nurse","2221",41000,87000],["Operations manager","1219",55500,142000],["Paramedic","3258",44000,79000],["Pharmacist","2262",60000,118500],["Photographer","3431",23500,79000],["Physiotherapist","2264",44000,94500],["Pilot","3153",79000,284000],["Plumber","7126",41000,87000],["Product manager","1219",71000,173500],["Project manager","1219",55500,142000],["Recruitment consultant","3333",38000,110500],["Research scientist","2131",47500,110500],["Restaurant manager","1412",39500,76000],["Retail assistant","5223",27000,42500],["Sales executive","3322",38000,110500],["Secondary school teacher","2330",44000,94500],["Primary school teacher","2341",41000,87000],["Security guard","5414",30000,50500],["Ski instructor","3423",19000,55500],["Social worker","2635",44000,79000],["Software developer","2512",47500,142000],["Teaching assistant","5312",23500,41000],["Tour guide","5113",22000,50500],["Translator","2643",31500,79000],["Veterinary surgeon","2250",55500,134000],["Waiter or waitress","5131",25500,44000],["Warehouse operative","9333",30000,47500],["Youth worker","3412",31500,55500]]}};
+const fullTime = () =&gt; S.workType === "full";
+function incomeRange() {
+  const set = COUNTRY_INCOME[S.country], j = job();
+  if (!set || !j) return null;
+  const r = set.rows.find(x =&gt; x[0] === j[0]);
+  return r ? {currency: set.currency, low: r[2], high: r[3], isco: r[1]} : null;
+}
+const inCountryData = () =&gt; !!incomeRange();
+// Stand-in for the back-end income check: "lower", "higher" or null (passed, or cannot be checked).
+// The amount is converted to the country's currency first. Illustrative tolerance: below half the low end or above 2.5 times the high end fails.
+function plausibility() {
+  const r = incomeRange();
+  if (!r || S.amount == null || !S.currency) return null;
+  const v = S.amount * CUR[S.currency][1] / CUR[r.currency][1];
+  return v &lt; r.low*0.5 ? "lower" : v &gt; r.high*2.5 ? "higher" : null;
+}
+const inExperiment = () =&gt; EXPERIMENT_COUNTRIES.includes(S.country);
+const jobMatched = () =&gt; !!job();
+const jobCode = () =&gt; { const j = job(); if (!j) return null; const [c, g] = ISCO[j[0]]; return {code: c.replace("?", ""), unitGroup: g, majorGroup: ISCO_MAJOR[c[0]], toConfirm: c.endsWith("?")}; };
+// V5/V6: what happens on 'Accept and submit'. A first failed income check gets ONE chance to check the income, with no warning.
+// V6 (R1 flow): part time or irregular hours, or a job title not in the country's data set, go to the upload evidence route.
+// V8 (R3 board): part time and irregular hours go straight to upload evidence (no check, no interruption). V8.1: every pass is No Evidence (the live 10% risk sample is not simulated).
+function submitOutcome() { if (!fullTime()) return "evidence";
+  if (!jobMatched() || !inCountryData()) return "evidence"; if (!plausibility()) return "noEvidence"; return S.secondChanceUsed ? "evidence" : "confirmIncome"; }
+// V8: experiment_condition / routing_decision / risk_sampled
+function tags() {
+  const excluded = !!S.country &amp;&amp; (!inExperiment() || S.more === "yes");
+  const condition = excluded ? "Excluded" : WORK[S.workType] ? "Intervention" : null;
+  const decision = condition === "Intervention" ? (S.routingDecision || null) : null;
+  return {experiment_condition: condition, routing_decision: decision, risk_sampled: decision === "Accept" ? false : null};   // V8.1: never 'Control' or TRUE in the prototype (live only)
+}
+const tagsText = () =&gt; Object.entries(tags()).map(([k, v]) =&gt; `${k} = ${v === null ? "null" : v}`).join("; ");
+const onEvidenceRoute = () =&gt; !!S.evidenceRoute;   // V7: once on the upload evidence route, customers stay on it (no income check on the recap)
+const toEvidenceRoute = () =&gt; { S.evidenceReason = evidenceReason(); S.evidenceRoute = true; };
+const awaitingConfirm = () =&gt; !!S.secondChanceUsed &amp;&amp; !S.ref &amp;&amp; !S.evidenceRoute &amp;&amp; firstMissing() === "answers" &amp;&amp; fullTime() &amp;&amp; submitOutcome() !== "noEvidence";                                      // job title found in the job title database
+const needsEvidence = () =&gt; !fullTime() || !jobMatched() || !inCountryData() || !!plausibility();   // upload evidence route
+function evidenceReason() {
+  if (S.workType === "part") return "part-time";
+  if (S.workType === "casual") return "irregular-hours";
+  if (!jobMatched()) return "job-title-not-in-list";
+  if (!inCountryData()) return "job-title-not-in-country-data";
+  if (plausibility()) return S.confirmIncome === "yes" ? "income-check-failed-customer-confirmed" : "income-check-failed-after-change";
+  return null;
+}
+// 'Capture and save' (R1 flow: SLC own database – industry, job title, income, country), on both routes
+function record() {
+  const r = incomeRange(), c = jobCode();
+  const t = tags();
+  return {experimentCondition: t.experiment_condition, routingDecision: t.routing_decision, riskSampled: t.risk_sampled, route: onEvidenceRoute() ? "upload-evidence" : "no-evidence", evidenceReason: onEvidenceRoute() ? (S.evidenceReason || evidenceReason()) : null, country: S.country, typeOfJob: S.workType,
+    jobTitle: S.jobTitle, jobTitleInList: jobMatched(), isco08: c ? c.code : null, industry: S.industry, annualIncome: S.amount, currency: S.currency,
+    incomeRangeUsed: r ? {currency: r.currency, low: r.low, high: r.high} : null, secondChanceShown: !!S.secondChanceUsed, incomeConfirmed: S.secondChanceUsed ? (S.confirmIncome || null) : null, firstIncome: S.firstIncome || null,
+    changesBeforeSubmitting: S.changeCount || 0};
+}
+
+const ORDER = ["uk","status","login","details","told","left","country","more","type","industry","job","employer","started","startdate","currency","income","answers"];
+function firstMissing() {
+  if (!S.uk) return "uk";
+  if (S.uk === "yes") return "bau";
+  if (!S.emp) return "status";
+  if (S.emp !== "employed") return "bau";
+  if (!S.loggedIn) return "login";
+  if (!S.detailsDone) return "details";
+  if (!S.toldDone) return "told";
+  if (!leftDate()) return "left";
+  if (!S.country) return "country";
+  if (!inExperiment()) return "bau";                       // only the 5 experiment countries go on
+  if (!S.more) return "more";
+  if (S.more === "yes") return "bau";                       // more than one job: current journey (upload evidence)
+  if (!S.workType) return "type";
+  if (!S.industry) return "industry";       // V8 (R3 board): employer's industry first, then job title – every type of job
+  if (!S.jobTitle) return "job";
+  if (!S.employer || (S.employer === "org" &amp;&amp; !S.employerName)) return "employer";                     // asked on both routes (28 November)
+  if (!S.started) return "started";
+  if (notStarted() &amp;&amp; !startDate()) return "startdate";
+  if (!S.currency) return "currency";
+  if (S.amount == null) return "income";
+  return "answers";
+}
+/* Navigation is handled inside the page (no browser form submission and no reliance on the address bar),
+   so it works the same in a browser, a SharePoint/Teams preview or an embedded viewer. */
+let NAV = {page:"start", change:false}, STACK = [], SKIP_HASH = null;
+const parseKey = k =&gt; { const [p, m] = (k || "start").split("/"); return {page: p, change: m === "change"}; };
+function setHash(key, replace) { try { if (location.hash.slice(1) !== key) { SKIP_HASH = key; history[replace ? "replaceState" : "pushState"](null, "", "#" + key); } } catch (e) {} }
+function go(page, change, opts) {
+  if (!(opts &amp;&amp; opts.replace)) STACK.push(NAV);
+  NAV = {page, change: !!change};
+  setHash(page + (change ? "/change" : ""), opts &amp;&amp; opts.replace);
+  if (!(opts &amp;&amp; opts.silent)) { errors = []; render(); }
+}
+function goBack() { const p = STACK.pop(); if (!p) return; NAV = p; setHash(p.page + (p.change ? "/change" : "")); errors = []; render(); }
+function route() { return {page: PAGES[NAV.page] ? NAV.page : "start", change: NAV.change}; }
+function saved(change, next) {
+  errors = []; if (!change) return go(next);
+  S.changeCount = (S.changeCount || 0) + 1;                    // V6 tracking: changes made from check your answers before submitting (by session)
+  const fm = firstMissing();                                   // a change can open a new question (for example a job title now in the list)
+  if (fm === "answers") return go("answers");   // V5: the income check runs on 'Accept and submit', not after a change
+  go(fm, true);
+}
+
+// V7.4: the back-end check after the income page. Pass: Check your answers. First fail / part time: interruption. Otherwise: upload evidence.
+function runCheck() {
+  const outcome = submitOutcome();
+  if (outcome === "confirmIncome") { S.routingDecision = null; S.secondChanceUsed = true; S.firstIncome = {amount: S.amount, currency: S.currency}; S.confirmIncome = null; S.afterChecking = "is-your-income-correct"; }
+  else if (outcome === "evidence") { S.routingDecision = "Evidence"; toEvidenceRoute(); S.afterChecking = "upload-intro"; }
+  else { S.routingDecision = "Accept"; S.afterChecking = "answers"; }
+}
+const submitDetails = () =&gt; { S.ref = "OSR-" + Math.random().toString(36).slice(2,6).toUpperCase() + "-" + Math.floor(1000+Math.random()*9000); S.incomeChanged = !!S.firstIncome &amp;&amp; (S.firstIncome.amount !== S.amount || S.firstIncome.currency !== S.currency); S.record = record(); };
+
+/* ===================== Shared fragments ===================== */
+const backLink = (href, change) =&gt; `&lt;a class="back" href="${change ? "#answers" : "#"+href}"&gt;Back&lt;/a&gt;`;
+const backHistory = () =&gt; `&lt;a class="back" href="#" data-back&gt;Back&lt;/a&gt;`;
+const asis = () =&gt; `&lt;span class="asis note-tag"&gt;CURRENT SERVICE SCREEN (AS-IS)&lt;/span&gt;`;
+const errSummary = () =&gt; errors.length ? `&lt;div class="err-sum" role="alert" tabindex="-1" id="err-sum"&gt;&lt;h2 class="h-m"&gt;There is a problem&lt;/h2&gt;&lt;ul&gt;${errors.map(e =&gt; `&lt;li&gt;&lt;a href="#${e.id}" data-focus="${e.id}"&gt;${esc(e.msg)}&lt;/a&gt;&lt;/li&gt;`).join("")}&lt;/ul&gt;&lt;/div&gt;` : "";
+const errFor = id =&gt; { const e = errors.find(e =&gt; e.id === id || e.group === id); return e ? `&lt;p class="err-msg" id="${id}-error"&gt;&lt;span class="vh"&gt;Error:&lt;/span&gt; ${esc(e.msg)}&lt;/p&gt;` : ""; };
+const hasErr = id =&gt; errors.some(e =&gt; e.id === id || e.group === id) ? " err" : "";
+const note = (title, items) =&gt; `&lt;details class="note"&gt;&lt;summary&gt;Design note: ${title}&lt;/summary&gt;&lt;div class="d-body"&gt;&lt;ul&gt;${items.map(i =&gt; `&lt;li&gt;${i}&lt;/li&gt;`).join("")}&lt;/ul&gt;&lt;p style="margin:0"&gt;Design notes are for the project team and are not part of the service.&lt;/p&gt;&lt;/div&gt;&lt;/details&gt;`;
+const row = (k, v, page, hidden) =&gt; `&lt;div class="row"&gt;&lt;dt&gt;${k}&lt;/dt&gt;&lt;dd&gt;${v}&lt;/dd&gt;${page ? `&lt;dd class="act"&gt;&lt;a href="#${page}/change"&gt;Change&lt;span class="vh"&gt; ${hidden || k.toLowerCase()}&lt;/span&gt;&lt;/a&gt;&lt;/dd&gt;` : ""}&lt;/div&gt;`;
+const radios = (name, opts, current, bold) =&gt; Object.entries(opts).map(([k, o], i) =&gt; `&lt;div class="radio"&gt;
+  &lt;input type="radio" name="${name}" id="${name}${i ? "-"+k : ""}" value="${k}" ${current === k ? "checked" : ""} ${o.hint ? `aria-describedby="${name}-${k}-hint"` : ""}&gt;
+  &lt;label ${bold ? 'class="strong"' : ""} for="${name}${i ? "-"+k : ""}"&gt;${o.label}&lt;/label&gt;${o.hint ? `&lt;div class="hint" id="${name}-${k}-hint"&gt;${o.hint}&lt;/div&gt;` : ""}&lt;/div&gt;`).join("");
+const incomeText = () =&gt; money(S.amount, S.currency) + " a year";
+function workRows(links) {
+  const p = n =&gt; links ? n : null;
+  return row("Country you live in", esc(S.country), p("country")) +
+    row("Do you have more than one job?", "No", p("more"), "whether you have more than one job") +
+    row("Type of job", WORK[S.workType].label, p("type"), "type of job") +
+    row("Your employer’s industry", esc(S.industry), p("industry"), "your employer’s industry") +
+    row("Job title", esc(S.jobTitle), p("job")) +
+    row("Who you work for", S.employer === "org" ? esc(S.employerName) : "A private individual", p("employer"), "who you work for") +
+    row("Have you started this job?", notStarted() ? "No" : "Yes", p("started"), "whether you have started this job") +
+    (notStarted() ? row("Date you’ll start this job", fmtDate(startDate()), p("startdate"), "date you’ll start this job") : "") +
+    row("Gross annual income", new Intl.NumberFormat("en-GB").format(S.amount) + " a year", p("income"), "gross annual income") +
+    row("Currency", `${CUR[S.currency][0]} (${S.currency})`, p("currency"), "currency");
+}
+function circumstanceRows(links) {
+  const p = n =&gt; links ? n : null;
+  return row("Do you live in the UK?", "No", p("uk"), "whether you live in the UK") +
+    row("Employment status", "Employed", p("status"), "employment status") +
+    row("Date you left the UK", leftText(), p("left"), "date you left the UK");
+}
+const evidenceLink = () =&gt; `&lt;a href="#evidence"&gt;Find out what evidence you may need to prepare&lt;/a&gt;`;
+
+/* ===================== Pages ===================== */
+const PAGES = {
+/* ---------- As-is: entry point ---------- */
+start: { render: () =&gt; `
+  ${asis()}
+  &lt;p class="caption"&gt;Manage your student loan balance&lt;/p&gt;
+  &lt;h1 tabindex="-1"&gt;Update your employment details&lt;/h1&gt;
+  &lt;p&gt;You need to update your details if you:&lt;/p&gt;
+  &lt;ul class="list"&gt;&lt;li&gt;get a letter or email from us asking you to update your employment details&lt;/li&gt;
+  &lt;li&gt;will be leaving the UK in the next 8 weeks, and will be gone for more than 3 months&lt;/li&gt;
+  &lt;li&gt;have already left the UK and will be gone for more than 3 months&lt;/li&gt;&lt;/ul&gt;
+  &lt;p&gt;Update your details even if you are not currently working. We use them to work out if you should be repaying your loan.&lt;/p&gt;
+  &lt;div class="warn"&gt;&lt;span class="warn-icon" aria-hidden="true"&gt;!&lt;/span&gt;&lt;strong class="warn-text"&gt;&lt;span class="vh"&gt;Warning&lt;/span&gt;You might be charged a higher interest rate if you do not update your details.&lt;/strong&gt;&lt;/div&gt;
+  &lt;p&gt;&lt;a href="#uk" id="start-link"&gt;Update your employment details&lt;/a&gt;&lt;/p&gt;
+  ${note("how to use this prototype", [
+    "Screens marked ‘current service screen (as-is)’ copy today’s journey. The new No Evidence screens start after ‘When did you leave the UK?’.",
+    "&lt;strong&gt;Filter questions:&lt;/strong&gt; do you live in the UK and employment status come before login. Full time, part time or irregular work is asked after ‘Which country do you live in?’, following the order on the collaboration board.",
+    "Only customers who live in &lt;strong&gt;Australia, Canada, Germany, the United Arab Emirates or the United States&lt;/strong&gt;, are &lt;strong&gt;employed&lt;/strong&gt; and work in &lt;strong&gt;one full time job&lt;/strong&gt; are routed to the new journey. Everyone else continues in the current journey. Customers are not told which journey they are on.",
+    "&lt;strong&gt;Two routes in the new journey (27 November board):&lt;/strong&gt; if the job title is chosen from the list and the income check passes, the customer is on the &lt;strong&gt;No Evidence&lt;/strong&gt; route. If the job title is typed in because it’s not in the list, or the income check fails, the customer is on the &lt;strong&gt;upload evidence&lt;/strong&gt; route: they submit, then upload evidence. There is no warning message.",
+    "Login accepts any email or reference number and password.",
+    "To see the failed income check route (submit, then evidence upload), enter: Australia → No (one job) → Full time → Software developer → IT, software and telecoms → any employer → Yes, started → 6,500 Australian dollars.",
+    "&lt;strong&gt;V4:&lt;/strong&gt; design notes and as-is tags are hidden by default, so the prototype is ready for research. Use ‘Show design notes’ in the footer to see them."])}` },
+
+/* ---------- As-is: do you live in the UK ---------- */
+uk: { render: c =&gt; `
+  ${backLink("start", c)}${errSummary()}
+  ${asis()}
+  &lt;div class="form" data-form&gt;&lt;div class="form-group${hasErr("uk")}"&gt;&lt;fieldset aria-describedby="uk-hint"&gt;
+    &lt;legend&gt;&lt;h1 tabindex="-1" class="h-m" style="margin:0"&gt;Do you live in the UK?&lt;/h1&gt;&lt;/legend&gt;
+    &lt;div class="hint" id="uk-hint"&gt;If you are currently living overseas and it’s for a period of less than 3 months please select ‘Yes’ to living in the UK. If you live in the UK but work for an employer outside the UK tax system please select ‘No’.&lt;/div&gt;
+    ${errFor("uk")}
+    ${radios("uk", {yes:{label:"Yes"}, no:{label:"No"}}, S.uk)}
+  &lt;/fieldset&gt;&lt;/div&gt;&lt;button type="button" class="btn" data-submit&gt;Continue&lt;/button&gt;&lt;/div&gt;`,
+  submit: c =&gt; {
+    const v = $("input[name=uk]:checked");
+    if (!v) return errors = [{id:"uk", msg:"Select yes if you live in the UK"}];
+    S.uk = v.value; errors = [];
+    if (S.uk === "yes") return go("bau");
+    c &amp;&amp; S.emp ? saved(true) : go("status");
+  }},
+
+/* ---------- As-is: employment status (routing point) ---------- */
+status: { render: c =&gt; `
+  ${backLink("uk", c)}${errSummary()}
+  ${asis()}
+  &lt;div class="form" data-form&gt;&lt;div class="form-group${hasErr("emp")}"&gt;&lt;fieldset&gt;
+    &lt;legend&gt;&lt;h1 tabindex="-1" class="h-m" style="margin:0"&gt;What is your employment status?&lt;/h1&gt;&lt;/legend&gt;
+    ${errFor("emp")}
+    ${radios("emp", {none:{label:EMP.none}, employed:{label:EMP.employed}, self:{label:EMP.self}}, S.emp)}
+  &lt;/fieldset&gt;&lt;/div&gt;&lt;button type="button" class="btn" data-submit&gt;Continue&lt;/button&gt;&lt;/div&gt;
+  ${note("routing to the experiment", [
+    "&lt;strong&gt;Changed in V3 (25 November):&lt;/strong&gt; ‘Employed (including all types of parental leave)’ is simplified to ‘Employed (including parental leave)’. ‘Parental leave’ already covers maternity, paternity, adoption and shared parental leave, so ‘all types of’ adds words without adding meaning.",
+    "First split: &lt;strong&gt;employed&lt;/strong&gt; customers who live overseas go on to log in. Not working and self-employed customers stay in the current journey. The next splits come after the country question: ‘Do you have more than one job?’ and ‘What type of job do you have?’.",
+    "&lt;strong&gt;Changed in V3 (25 November, orange sticky):&lt;/strong&gt; the ‘Employed and self-employed / freelance’ option is removed. The page now has the same 3 options as the current service.",
+    "&lt;strong&gt;Open question:&lt;/strong&gt; customers who are employed and also do some freelance work now choose either ‘Employed’ or ‘Self-employed / Freelance’. If they choose ‘Employed’, they may reach the experiment. Worth checking in research whether this group picks consistently.",
+    "‘Self-employed / Freelance’ also covers contractors who work through their own company.",
+    "The split is invisible: every customer sees the same screens up to ‘When did you leave the UK?’, so nobody knows they are in an experiment.",
+    "Self-employed and freelance customers are left out for now because their income can only be checked reliably against a tax return."])}`,
+  submit: c =&gt; {
+    const v = $("input[name=emp]:checked");
+    if (!v) return errors = [{id:"emp", msg:"Select your employment status"}];
+    S.emp = v.value; errors = [];
+    if (S.emp !== "employed") return go("bau");
+    if (c &amp;&amp; S.loggedIn) return saved(true);
+    go(S.loggedIn ? firstMissing() : "before");
+  }},
+
+/* ---------- Do you have more than one job (27 November board, after country) ---------- */
+more: { render: c =&gt; `
+  ${backLink("country", c)}${errSummary()}
+  &lt;div class="form" data-form&gt;&lt;div class="form-group${hasErr("more")}"&gt;&lt;fieldset aria-describedby="more-hint"&gt;
+    &lt;legend&gt;&lt;h1 tabindex="-1" style="margin:0"&gt;Do you have more than one job?&lt;/h1&gt;&lt;/legend&gt;
+    &lt;div class="hint" id="more-hint"&gt;Include all jobs where you’re an employee, including part time, casual and seasonal work.&lt;/div&gt;
+    ${errFor("more")}
+    &lt;div class="radios-inline"&gt;${radios("more", {yes:{label:"Yes"}, no:{label:"No"}}, S.more)}&lt;/div&gt;
+  &lt;/fieldset&gt;&lt;/div&gt;&lt;button type="button" class="btn" data-submit&gt;Continue&lt;/button&gt;&lt;/div&gt;
+  ${note("do you have more than one job – routing question", [
+    "&lt;strong&gt;New (27 November board):&lt;/strong&gt; asked after ‘Which country do you live in?’, for customers in the 5 experiment countries.",
+    "&lt;strong&gt;Yes&lt;/strong&gt; → excluded from the experiment: current journey, where customers upload evidence as today. &lt;strong&gt;No&lt;/strong&gt; → ‘What type of job do you have?’. Customers are not told which journey they are on.",
+    "GOV.UK pattern for a yes or no question: the question is the page heading, with inline Yes and No radios.",
+    "Asking this first means the next question only asks about hours, so its options no longer overlap (the old ‘More than one job’ option is removed).",
+    "The hint makes sure casual and seasonal work counts as a job, so a second job is not hidden. Self-employed or freelance work is covered earlier by ‘What is your employment status?’."])}`,
+  submit: c =&gt; {
+    const v = $("input[name=more]:checked");
+    if (!v) return errors = [{id:"more", msg:"Select yes if you have more than one job"}];
+    S.more = v.value; errors = [];
+    if (S.more === "yes") return go("bau");
+    saved(c, "type");
+  }},
+
+/* ---------- What type of job do you have (routing, 27 November board) ---------- */
+type: { render: c =&gt; `
+  ${backLink("more", c)}${errSummary()}
+  &lt;div class="form" data-form&gt;&lt;div class="form-group${hasErr("work")}"&gt;&lt;fieldset&gt;
+    &lt;legend&gt;&lt;h1 tabindex="-1" style="margin:0"&gt;What type of job do you have?&lt;/h1&gt;&lt;/legend&gt;
+    ${errFor("work")}
+    ${radios("work", WORK, S.workType)}
+  &lt;/fieldset&gt;&lt;/div&gt;&lt;button type="button" class="btn" data-submit&gt;Continue&lt;/button&gt;&lt;/div&gt;
+  ${note("type of job – routing question", [
+    "&lt;strong&gt;Changed in V8.1 (18 December):&lt;/strong&gt; in the live service, &lt;strong&gt;full time&lt;/strong&gt; is randomised here: 50% Control (current BAU journey, experiment_condition ‘Control’), 50% Intervention. &lt;strong&gt;The prototype does not simulate this&lt;/strong&gt;, so every path can be cross-checked: every full-time customer goes on to the employer’s industry → job title → income verification. &lt;strong&gt;Part time&lt;/strong&gt; and &lt;strong&gt;irregular hours&lt;/strong&gt; are always Intervention: the same new questions, then upload evidence (routing_decision ‘Evidence’), so their data is captured – no income check, no interruption page. Customers are never told.",
+    "&lt;strong&gt;Changed (27 November board):&lt;/strong&gt; replaces ‘Are you working full time, part time, or doing irregular or occasional work?’. Only customers with one job see it, so it only asks about hours.",
+    "&lt;strong&gt;Changed in V7.1 (1 December):&lt;/strong&gt; every type of job now goes to ‘What is your job title?’, so the job title and its ISCO-08 code are captured for everyone. Part time and irregular hours are still on the upload evidence route, with no income check.",
+    "&lt;strong&gt;Changed in V6 (R1 flow, 30 November):&lt;/strong&gt; &lt;strong&gt;Full time&lt;/strong&gt; → ‘What is your job title?’ and the income check (No Evidence route if it passes). &lt;strong&gt;Part time&lt;/strong&gt; or &lt;strong&gt;irregular hours&lt;/strong&gt; → the experiment’s upload evidence route: no job title question and no income check. They answer industry, who they work for, start date, currency and income, check their answers, submit, then upload evidence. Their answers are saved for learning. Before V6 they went to the current journey. Customers are not told.",
+    "Short labels with the definition in the hint under each option, so customers do not have to guess where full time ends. The heading does not list the options (GOV.UK question pages).",
+    "‘Irregular hours’ replaces ‘Irregular or occasional work’. The hint lists the names people recognise: casual, zero-hours, seasonal or agency.",
+    "Parental leave is covered on ‘What is your employment status?’ (‘including parental leave’), so it is not an option here."])}`,
+  submit: c =&gt; {
+    const v = $("input[name=work]:checked");
+    if (!v) return errors = [{id:"work", msg:"Select the type of job you have"}];
+    S.workType = v.value; errors = [];
+    // V8.1: live randomisation (full time 50% Control -&gt; BAU) is not simulated – everyone goes on
+    saved(c, "industry");
+  }},
+
+/* ---------- Prototype stop: end of the prototype (routed back to BAU in the live service) ---------- */
+bau: { render: () =&gt; {
+  const why = S.uk === "yes" ? "live in the UK" : S.emp === "self" ? "are self-employed or freelance" : S.emp === "mixed" ? "are employed and also self-employed or freelance" : S.emp !== "employed" ? "are not working"
+    : !inExperiment() ? "live in a country outside the experiment" : "have more than one job";
+  const back = S.uk === "yes" ? "uk" : S.emp !== "employed" ? "status" : !inExperiment() ? "country" : "more";
+  return `${backLink(back)}
+  &lt;h1 tabindex="-1"&gt;End of the prototype&lt;/h1&gt;
+  &lt;p&gt;This is the end of the prototype.&lt;/p&gt;
+  &lt;p&gt;In the live service, the customer is routed back to the current (BAU) journey to update their employment details.&lt;/p&gt;
+  ${note("end of the prototype – excluded from the experiment", [`&lt;strong&gt;Why this customer ended here:&lt;/strong&gt; they ${why}. &lt;a href="#${back}"&gt;Change the answer&lt;/a&gt; to see the new journey.`,
+    "&lt;strong&gt;Who is routed back to BAU:&lt;/strong&gt; customers who live in the UK, are not employed (self-employed, freelance or not working), live outside Australia, Canada, Germany, the United Arab Emirates or the United States, or have more than one job. In the live service, full-time customers randomised to Control (50%) also go to BAU – the prototype does not simulate this.",
+    `&lt;strong&gt;Tags saved for this case:&lt;/strong&gt; experiment_condition = ${tags().experiment_condition || "null (before login – not tagged)"}; routing_decision = null; risk_sampled = null.`,
+    "&lt;strong&gt;Changed in V8.1 (18 December):&lt;/strong&gt; the page says the same thing with design notes on or off, so developers can see where the experiment hands back to BAU. Customers in the live service never see this page."])}`; } },
+
+/* ---------- As-is: before you start ---------- */
+before: { render: () =&gt; `
+  ${backLink("status")}
+  ${asis()}
+  &lt;h1 tabindex="-1" class="h-m"&gt;To update your employment details&lt;/h1&gt;
+  &lt;p&gt;We’ll ask you for:&lt;/p&gt;
+  &lt;ul class="list"&gt;&lt;li&gt;the country you currently live in&lt;/li&gt;&lt;li&gt;the currency you are paid in&lt;/li&gt;&lt;li&gt;your income before tax and deductions (gross income)&lt;/li&gt;&lt;/ul&gt;
+  &lt;p&gt;Depending on your circumstances, you may also need to provide evidence of your income.&lt;/p&gt;
+  &lt;h2 class="h-m"&gt;Before you start&lt;/h2&gt;
+  &lt;p&gt;Have this information ready before you begin.&lt;/p&gt;
+  &lt;p&gt;You will not be able to save your progress and return to it later.&lt;/p&gt;
+  &lt;a href="#login" role="button" class="btn start"&gt;Start now ›&lt;/a&gt;
+  &lt;p&gt;&lt;a href="#cant"&gt;I can’t get this information&lt;/a&gt;&lt;/p&gt;
+  ${note("intro screen", [
+    "Changed after review: this is the current service screen. The earlier ‘Tell us about your work and income while you live overseas’ intro came from the first prototype and has been removed, so experiment customers see exactly what everyone else sees."])}` },
+
+cant: { render: () =&gt; `${backLink("before")}&lt;span class="asis"&gt;PROTOTYPE NOTE&lt;/span&gt;
+  &lt;h1 tabindex="-1"&gt;I can’t get this information&lt;/h1&gt;
+  &lt;p&gt;In the live service this link goes to the current help page. It is not part of this prototype.&lt;/p&gt;
+  &lt;p&gt;&lt;a href="#before"&gt;Go back&lt;/a&gt;&lt;/p&gt;` },
+
+/* ---------- As-is: login ---------- */
+login: { render: () =&gt; `
+  ${backLink("before")}${errSummary()}
+  ${asis()}
+  &lt;div class="login-box"&gt;&lt;h1 tabindex="-1"&gt;Login&lt;/h1&gt;
+  &lt;div class="form" data-form&gt;
+    &lt;div class="form-group${hasErr("user")}"&gt;&lt;label class="strong" for="user"&gt;Email address or Customer Reference Number (CRN)&lt;/label&gt;${errFor("user")}
+      &lt;input type="text" id="user" autocomplete="username" value="${esc(S.user)}"&gt;&lt;p style="margin:5px 0 0;font-size:16px"&gt;&lt;a href="#login"&gt;Forgotten your email address or CRN?&lt;/a&gt;&lt;/p&gt;&lt;/div&gt;
+    &lt;div class="form-group${hasErr("password")}"&gt;&lt;label class="strong" for="password"&gt;Password&lt;/label&gt;${errFor("password")}
+      &lt;input type="password" id="password" autocomplete="current-password"&gt;&lt;/div&gt;
+    &lt;div class="check"&gt;&lt;input type="checkbox" id="showpw"&gt;&lt;label for="showpw"&gt;Show password&lt;/label&gt;&lt;/div&gt;
+    &lt;p style="font-size:16px"&gt;&lt;a href="#login"&gt;Forgotten your password?&lt;/a&gt;&lt;/p&gt;
+    &lt;button type="button" class="btn" data-submit&gt;Continue&lt;/button&gt;
+  &lt;/div&gt;&lt;/div&gt;
+  &lt;p class="hint" style="margin-top:20px"&gt;Prototype: enter anything to sign in.&lt;/p&gt;`,
+  setup: () =&gt; $("#showpw").addEventListener("change", e =&gt; { $("#password").type = e.target.checked ? "text" : "password"; }),
+  submit: () =&gt; {
+    const u = $("#user").value.trim(), p = $("#password").value;
+    errors = [];
+    if (!u) errors.push({id:"user", msg:"Enter your email address or Customer Reference Number (CRN)"});
+    if (!p) errors.push({id:"password", msg:"Enter your password"});
+    if (errors.length) return;
+    S.user = u; S.loggedIn = true; go("details");
+  }},
+
+/* ---------- As-is: personal details ---------- */
+details: { render: () =&gt; `
+  ${backLink("before")}
+  ${asis()}
+  &lt;h1 tabindex="-1" class="h-m"&gt;Check and update your personal details&lt;/h1&gt;
+  &lt;p class="hint"&gt;Update any details that are incorrect, as we’ll use these to keep you up to date.&lt;/p&gt;
+  &lt;dl class="summary"&gt;
+    &lt;div class="row"&gt;&lt;dt&gt;Email&lt;/dt&gt;&lt;dd&gt;${PERSON.email}&lt;/dd&gt;&lt;dd class="act"&gt;&lt;a href="#details"&gt;Change&lt;span class="vh"&gt; email&lt;/span&gt;&lt;/a&gt;&lt;/dd&gt;&lt;/div&gt;
+    &lt;div class="row"&gt;&lt;dt&gt;Mobile telephone&lt;/dt&gt;&lt;dd&gt;${PERSON.mobile}&lt;/dd&gt;&lt;dd class="act"&gt;&lt;a href="#details"&gt;Change&lt;span class="vh"&gt; mobile telephone&lt;/span&gt;&lt;/a&gt;&lt;/dd&gt;&lt;/div&gt;
+    &lt;div class="row"&gt;&lt;dt&gt;Home telephone&lt;/dt&gt;&lt;dd&gt;${PERSON.home}&lt;/dd&gt;&lt;dd class="act"&gt;&lt;a href="#details"&gt;Change&lt;span class="vh"&gt; home telephone&lt;/span&gt;&lt;/a&gt;&lt;/dd&gt;&lt;/div&gt;
+    &lt;div class="row"&gt;&lt;dt&gt;Contact address&lt;/dt&gt;&lt;dd&gt;${PERSON.address.join("&lt;br&gt;")}&lt;/dd&gt;&lt;dd class="act"&gt;&lt;a href="#details"&gt;Change&lt;span class="vh"&gt; contact address&lt;/span&gt;&lt;/a&gt;&lt;/dd&gt;&lt;/div&gt;
+  &lt;/dl&gt;
+  &lt;div class="form" data-form&gt;&lt;button type="button" class="btn" data-submit&gt;Continue&lt;/button&gt;&lt;/div&gt;`,
+  submit: () =&gt; { S.detailsDone = true; errors = []; go("told"); }},
+
+/* ---------- As-is: you've told us ---------- */
+told: { render: () =&gt; `
+  ${backLink("details")}
+  ${asis()}
+  &lt;h1 tabindex="-1" class="h-m"&gt;You’ve told us that you’re:&lt;/h1&gt;
+  &lt;ul class="list"&gt;&lt;li&gt;living overseas&lt;/li&gt;&lt;li&gt;employed&lt;/li&gt;&lt;/ul&gt;
+  &lt;p style="margin-bottom:5px"&gt;&lt;a href="#uk"&gt;Change these answers&lt;/a&gt;&lt;/p&gt;
+  &lt;p&gt;The rest of this form should take 10 minutes.&lt;/p&gt;
+  &lt;div class="form" data-form&gt;&lt;button type="button" class="btn" data-submit&gt;Continue&lt;/button&gt;&lt;/div&gt;`,
+  submit: () =&gt; { S.toldDone = true; errors = []; go("left"); }},
+
+/* ---------- As-is: date left UK ---------- */
+left: { render: c =&gt; `
+  ${backLink("told", c)}${errSummary()}
+  ${asis()}
+  &lt;div class="form" data-form&gt;&lt;div class="form-group${hasErr("left")}"&gt;&lt;fieldset aria-describedby="left-hint"&gt;
+    &lt;legend&gt;&lt;h1 tabindex="-1" class="h-m" style="margin:0"&gt;When did you leave the UK?&lt;/h1&gt;&lt;/legend&gt;
+    &lt;div class="hint" id="left-hint"&gt;For example, 18 3 2016&lt;/div&gt;
+    ${errFor("left")}
+    &lt;div class="date-inputs"&gt;
+      &lt;div&gt;&lt;label for="left-day"&gt;Day&lt;/label&gt;&lt;input type="text" id="left-day" inputmode="numeric" maxlength="2" value="${esc(S.leftD)}"&gt;&lt;/div&gt;
+      &lt;div&gt;&lt;label for="left-month"&gt;Month&lt;/label&gt;&lt;input type="text" id="left-month" inputmode="numeric" maxlength="2" value="${esc(S.leftM)}"&gt;&lt;/div&gt;
+      &lt;div class="yr"&gt;&lt;label for="left-year"&gt;Year&lt;/label&gt;&lt;input type="text" id="left-year" inputmode="numeric" maxlength="4" value="${esc(S.leftY)}"&gt;&lt;/div&gt;
+    &lt;/div&gt;
+  &lt;/fieldset&gt;&lt;/div&gt;&lt;button type="button" class="btn" data-submit&gt;Continue&lt;/button&gt;&lt;/div&gt;
+  ${note("date left the UK", ["As in the current service: if the date fields are empty, the customer is updating their details for the first time. Returning customers see the date they gave before."])}`,
+  submit: c =&gt; {
+    const d = $("#left-day").value.trim(), m = $("#left-month").value.trim(), y = $("#left-year").value.trim();
+    S.leftD = d; S.leftM = m; S.leftY = y;
+    const dt = leftDate();
+    const all = ["left-day","left-month","left-year"], miss = all.filter((f, i) =&gt; ![d, m, y][i]);
+    if (!d &amp;&amp; !m &amp;&amp; !y) return errors = [{id:"left-day", group:"left", fields:all, msg:"Enter the date you left the UK"}];
+    if (miss.length) return errors = [{id: miss[0], group:"left", fields:miss, msg:`Date you left the UK must include a ${miss.map(f =&gt; f.split("-")[1]).join(" and ")}`}];
+    if (!dt) return errors = [{id:"left-day", group:"left", fields:all, msg:"Date you left the UK must be a real date"}];
+    if (dt &gt; new Date()) return errors = [{id:"left-day", group:"left", fields:all, msg:"Date you left the UK must be today or in the past"}];
+    saved(c, "country");
+  }},
+
+/* ---------- New journey (No Evidence experiment) ---------- */
+country: { render: c =&gt; `
+  ${backLink("left", c)}${errSummary()}
+  &lt;div class="form" data-form&gt;&lt;div class="form-group${hasErr("country")}"&gt;
+    &lt;h1 tabindex="-1"&gt;&lt;label for="country" style="margin:0"&gt;Which country do you live in?&lt;/label&gt;&lt;/h1&gt;
+    &lt;div class="hint" id="country-hint"&gt;Start typing and choose your country from the list. This is the country you live in now, not your nationality.&lt;/div&gt;
+    ${errFor("country")}
+    &lt;div class="ac w-20"&gt;&lt;input type="text" id="country" aria-describedby="country-hint" value="${esc(S.country)}"&gt;&lt;/div&gt;
+  &lt;/div&gt;&lt;button type="button" class="btn" data-submit&gt;Continue&lt;/button&gt;&lt;/div&gt;
+  ${note("country names", [
+    "From review: the names customers see do not need to follow the classification’s naming convention, as long as each one maps to the right code in the database behind the scenes.",
+    "The same rule applies to job titles and industries: plain words on screen, codes stored in the background.",
+    "&lt;strong&gt;Changed (27 November board):&lt;/strong&gt; only Australia, Canada, Germany, the United Arab Emirates and the United States go on to the experiment. Customers in any other country continue in the current journey. They are not told."])}`,
+  setup: () =&gt; autocomplete($("#country"), COUNTRIES.map(c =&gt; ({label:c[0]})), {min:1, max:8, none:"No country found. Check your spelling."}),
+  submit: c =&gt; {
+    const v = $("#country").value.trim(), m = COUNTRIES.find(x =&gt; x[0].toLowerCase() === v.toLowerCase());
+    if (!m) return errors = [{id:"country", msg: v ? "Choose a country from the list" : "Enter the country you live in"}];
+    S.country = m[0];
+    if (!inExperiment()) return go("bau");
+    saved(c, "more");
+  }},
+
+job: { render: c =&gt; `
+  ${backLink("industry", c)}${errSummary()}
+  &lt;div class="form" data-form&gt;&lt;div class="form-group${hasErr("job")}"&gt;
+    &lt;h1 tabindex="-1"&gt;&lt;label for="job" style="margin:0"&gt;What is your job title?&lt;/label&gt;&lt;/h1&gt;
+    &lt;div class="hint" id="job-hint"&gt;Select the box to see the list, or start typing to find your job title. If you cannot find it in the list, type your job title in the box.&lt;/div&gt;
+    ${errFor("job")}
+    &lt;div class="ac ac-dropdown w-20"&gt;&lt;input type="text" id="job" aria-describedby="job-hint" value="${esc(S.jobTitle)}"&gt;&lt;/div&gt;
+  &lt;/div&gt;&lt;button type="button" class="btn" data-submit&gt;Continue&lt;/button&gt;&lt;/div&gt;
+  ${note("job title – dropdown list, or type your own", [
+    "&lt;strong&gt;Changed in V8 (18 December, R3 board):&lt;/strong&gt; now asked &lt;strong&gt;after&lt;/strong&gt; ‘Which industry does your employer work in?’, for every type of job. Full time: matched against the country-specific database – in it: income verification route; not in it: upload evidence route. Part time and irregular hours: saved with its ISCO-08 code; no income check.",
+    "&lt;strong&gt;Changed in V7.1 (1 December):&lt;/strong&gt; asked again for &lt;strong&gt;part time and irregular hours&lt;/strong&gt; as well as full time, so the job title is captured for everyone. For them it is saved with its ISCO-08 code but not used for an income check – they stay on the upload evidence route.",
+    "&lt;strong&gt;Changed (27 November, orange sticky):&lt;/strong&gt; ‘Drop down + indication of type the title if you can’t find in the box’. The box now opens a dropdown list when it’s selected (with an arrow, like the GOV.UK accessible autocomplete with ‘show all values’). Typing filters the list. The hint tells customers to type their job title if it’s not in the list, and the list says so too when nothing matches.",
+    "Why one box and not a separate dropdown plus a text box: a plain dropdown of hundreds of job titles is hard to use, especially on a phone, and a second ‘other’ box adds a question. GOV.UK recommends the accessible autocomplete for long lists.",
+    "&lt;strong&gt;Routing (27 November board, ‘Match with job title in database?’):&lt;/strong&gt; if the customer picks a job title from the list, they stay on the No Evidence route. If they type a job title that is not in the list, they go to the upload evidence route: they still answer ‘Who do you work for?’ (added back 28 November), there is no income check, and they upload evidence after check your answers. Customers are not told.",
+    "Production list: the board names an external job title and income band database (ILOSTAT, ISCO-08). The prototype uses an illustrative list of 75 job titles.",
+    "&lt;strong&gt;New in V5 (29 November): ISCO-08 codes.&lt;/strong&gt; Each title in the list now carries its ISCO-08 unit group (4-digit code) and major group, stored with the answer – for example Nurse → 2221 Nursing professionals (major group 2, Professionals). Customers never see the code. 16 broad or ambiguous titles (for example ‘Engineer’, ‘Consultant’, ‘Project manager’) have a best-match code marked ‘to confirm’. Full table in the handover pack (job-title-isco-08-mapping.md).",
+    "&lt;strong&gt;Live build:&lt;/strong&gt; take job titles and alternative names from ESCO (the European Commission’s occupation list, which links each title to an ISCO-08 code), so customers search everyday job titles, not ISCO group names. Check what level of detail ILOSTAT earnings data has for the 5 experiment countries before relying on 4-digit codes – often it is only by major group (decision D-12, question Q-08).",
+    "&lt;strong&gt;V6 orange stickies (R1 flow) – all met on this page:&lt;/strong&gt; ‘type + drop down’ (suggestions appear as people type, or select the box to see the full list); ‘give me free text option if nothing matched’ (the typed title is accepted); ‘type the title if you can’t find it in the box’ (hint and no-match message); ‘based on international standard for the drop down list’ (each title carries an ISCO-08 code).",
+    "&lt;strong&gt;V6 – ‘Map the job title and the data source (table) job title, salary’:&lt;/strong&gt; each title in the list maps to a row in the country income data set (country, job title, ISCO-08 code, annual low and high, currency). A title that is in the list but has no row for the customer’s country goes to the upload evidence route (the income cannot be checked). For example, ‘Au pair’ has no row for the United Arab Emirates or Germany, and ‘Content creator’ has no row in any country.",
+    "&lt;strong&gt;Board question:&lt;/strong&gt; find out the job title and income structure in the database."])}`,
+  setup: () =&gt; autocomplete($("#job"), JOBS.map(j =&gt; ({label:j[0], alt:j[3]})), {min:0, max:200, none: q =&gt; `‘${esc(q)}’ is not in the list. Select Continue to use the job title you’ve typed.`}),
+  submit: c =&gt; {
+    const v = $("#job").value.trim().replace(/\s+/g, " ");
+    if (!v) return errors = [{id:"job", msg:"Enter your job title"}];
+    if (v.length &lt; 2 || !/[a-z]/i.test(v)) return errors = [{id:"job", msg:"Job title must be at least 2 letters"}];
+    if (v.length &gt; 80) return errors = [{id:"job", msg:"Job title must be 80 characters or fewer"}];
+    const m = JOBS.find(j =&gt; j[0].toLowerCase() === v.toLowerCase());
+    S.jobTitle = m ? m[0] : v; saved(c, "employer");
+  }},
+
+industry: { render: c =&gt; `
+  ${backLink("type", c)}${errSummary()}
+  &lt;div class="form" data-form&gt;&lt;div class="form-group${hasErr("industry")}"&gt;
+    &lt;h1 tabindex="-1"&gt;&lt;label for="industry" style="margin:0"&gt;Which industry does your employer work in?&lt;/label&gt;&lt;/h1&gt;
+    &lt;div class="hint" id="industry-hint"&gt;This is what your employer does, not your job. If you work through an agency, choose the industry of the place where you work. If you cannot find it, choose ‘Other’.&lt;/div&gt;
+    ${errFor("industry")}
+    &lt;div class="ac ac-dropdown"&gt;&lt;input type="text" id="industry" aria-describedby="industry-hint" value="${esc(S.industry)}"&gt;&lt;/div&gt;
+  &lt;/div&gt;&lt;button type="button" class="btn" data-submit&gt;Continue&lt;/button&gt;&lt;/div&gt;
+  ${note("industry", [
+    "&lt;strong&gt;Changed in V8 (18 December, R3 board):&lt;/strong&gt; ‘Which industry does your employer work in?’ (was ‘Which industry do you work in?’), so customers give their employer’s industry, not their own job category. Hint: ‘This is what your employer does, not your job.’ plus the board’s agency line. Asked &lt;strong&gt;before&lt;/strong&gt; the job title, for every type of job. Check your answers: ‘Your employer’s industry’. Error: ‘Select the industry your employer works in’. Open: customers employed by a private individual are covered by ‘Other’ for now.",
+    "&lt;strong&gt;Changed in V7 (1 December):&lt;/strong&gt; the hint was too long and complicated (38 words). It is now ‘Choose the closest match. If you cannot find your industry, choose ‘Other’.’ (12 words).",
+    "&lt;strong&gt;Changed in V7:&lt;/strong&gt; ‘Other industry’ is now ‘Other’. It is always the last option and is always shown, even when nothing matches what the customer types, so nobody gets stuck.",
+    "&lt;strong&gt;Open question for the team:&lt;/strong&gt; do we need this question for the database structure, or can the job title give us enough? Kept for now so it can be tested.",
+    "Changed after review: ‘voluntary work’ removed – volunteering is unpaid, so it does not belong in an income declaration. The option is now ‘Charity and not-for-profit’.",
+    "Changed after review: research found customers looked for a bartender under ‘Hospitality’, not ‘Accommodation’. The option is now ‘Hospitality (hotels, restaurants, bars and catering)’, and typing words such as bar, pub, hotel or café finds it.",
+    "The list should keep being refined from the words customers use."])}`,
+  setup: () =&gt; autocomplete($("#industry"), INDUSTRIES.map(i =&gt; ({label:i, alt:INDUSTRY_ALT[i] || ""})), {min:0, max:30, always:"Other", none:"No industry found"}),
+  submit: c =&gt; {
+    const v = $("#industry").value.trim().toLowerCase(), m = INDUSTRIES.find(i =&gt; i.toLowerCase() === v);
+    if (!m) return errors = [{id:"industry", msg: v ? "Choose an industry from the list" : "Select the industry your employer works in"}];
+    S.industry = m; saved(c, "job");
+  }},
+
+/* ---------- Who do you work for (new) ---------- */
+employer: { render: c =&gt; `
+  ${backLink("job", c)}${errSummary()}
+  &lt;div class="form" data-form&gt;&lt;div class="form-group${hasErr("employer")}"&gt;&lt;fieldset aria-describedby="employer-hint"&gt;
+    &lt;legend&gt;&lt;h1 tabindex="-1" style="margin:0"&gt;Who do you work for?&lt;/h1&gt;&lt;/legend&gt;
+    &lt;div class="hint" id="employer-hint"&gt;Select one option.&lt;/div&gt;
+    ${errFor("employer")}
+    &lt;div class="radio"&gt;&lt;input type="radio" name="employer" id="employer" value="org" ${S.employer === "org" ? "checked" : ""} aria-controls="employer-reveal"&gt;
+      &lt;label for="employer"&gt;A company or organisation&lt;/label&gt;&lt;/div&gt;
+    &lt;div class="cond${S.employer === "org" ? "" : " cond-hidden"}" id="employer-reveal"&gt;
+      &lt;div class="form-group${hasErr("employerName")}"&gt;
+        &lt;label for="employerName"&gt;Name of the company or organisation&lt;/label&gt;
+        &lt;div class="hint" id="employerName-hint"&gt;If you do not know the full name, enter the name you usually use.&lt;/div&gt;
+        ${errFor("employerName")}
+        &lt;input type="text" class="w-20" id="employerName" autocomplete="organization" aria-describedby="employerName-hint" value="${esc(S.employerName)}"&gt;
+      &lt;/div&gt;&lt;/div&gt;
+    &lt;div class="radio"&gt;&lt;input type="radio" name="employer" id="employer-private" value="private" ${S.employer === "private" ? "checked" : ""} aria-describedby="employer-private-hint"&gt;
+      &lt;label for="employer-private"&gt;A private individual&lt;/label&gt;&lt;div class="hint" id="employer-private-hint"&gt;For example, you work in someone’s home as a nanny, carer, cleaner or driver&lt;/div&gt;&lt;/div&gt;
+  &lt;/fieldset&gt;&lt;/div&gt;&lt;button type="button" class="btn" data-submit&gt;Continue&lt;/button&gt;&lt;/div&gt;
+  ${note("who do you work for – new question", [
+    "New screen from the collaboration board. A radio question with a conditional reveal: the employer name box only appears when ‘A company or organisation’ is selected (GOV.UK radios component, conditional reveal).",
+    "‘A private individual’ has an example so domestic workers recognise themselves. We do not ask for their employer’s name, because a person’s name adds risk without helping the check.",
+    "The heading is the question, so the board’s ‘Are you employed by:’ line is not needed. GOV.UK guidance avoids question stems that run on into the answers.",
+    "Why it helps the guardrail: the employer name can be checked against company registers later, and private-individual employment can be flagged for the risk sample."])}`,
+  setup: () =&gt; { const r = $("#employer-reveal"); document.querySelectorAll("input[name=employer]").forEach(i =&gt; i.addEventListener("change", () =&gt; {
+    const on = $("#employer").checked; r.classList.toggle("cond-hidden", !on); })); },
+  submit: c =&gt; {
+    const v = $("input[name=employer]:checked"); errors = [];
+    if (!v) return errors = [{id:"employer", msg:"Select if you work for a company or organisation or a private individual"}];
+    S.employer = v.value;   // V4 fix: keep the answer so the name box stays open when its error shows
+    if (v.value === "org") {
+      const n = $("#employerName").value.trim().replace(/\s+/g, " "); S.employerName = n;
+      if (!n) return errors = [{id:"employerName", msg:"Enter the name of the company or organisation you work for"}];
+      if (n.length &gt; 100) return errors = [{id:"employerName", msg:"Name of the company or organisation must be 100 characters or fewer"}];
+    }
+    S.employer = v.value; saved(c, "started");
+  }},
+
+/* ---------- Have you started this job (new) ---------- */
+started: { render: c =&gt; `
+  ${backLink("employer", c)}${errSummary()}
+  &lt;div class="form" data-form&gt;&lt;div class="form-group${hasErr("started")}"&gt;&lt;fieldset&gt;
+    &lt;legend&gt;&lt;h1 tabindex="-1" style="margin:0"&gt;Have you started this job?&lt;/h1&gt;&lt;/legend&gt;
+    ${errFor("started")}
+    &lt;div class="radios-inline"&gt;${radios("started", {yes:{label:"Yes"}, no:{label:"No"}}, S.started)}&lt;/div&gt;
+  &lt;/fieldset&gt;&lt;/div&gt;&lt;button type="button" class="btn" data-submit&gt;Continue&lt;/button&gt;&lt;/div&gt;
+  ${note("have you started this job – new question", [
+    "New screen from the collaboration board. Yes goes to the currency question. No asks when the job will start.",
+    "GOV.UK pattern for a yes or no question: inline Yes and No radios, with the question as the page heading.",
+    "‘This job’ is plainer than ‘this employment’ and matches ‘What is your job title?’.",
+    "&lt;strong&gt;Open question from Christine (SLC):&lt;/strong&gt; can the robotic process hold back processing based on the start date? For example, someone starts work in February 2027 but completes their details in January 2027."])}`,
+  submit: c =&gt; {
+    const v = $("input[name=started]:checked");
+    if (!v) return errors = [{id:"started", msg:"Select yes if you have started this job"}];
+    S.started = v.value; errors = [];
+    if (S.started === "no") return go("startdate", c);
+    saved(c, "currency");
+  }},
+
+/* ---------- When will you start (new, only if not started) ---------- */
+startdate: { render: c =&gt; `
+  ${backLink("started", c)}${errSummary()}
+  &lt;div class="form" data-form&gt;&lt;div class="form-group${hasErr("start")}"&gt;&lt;fieldset aria-describedby="start-hint"&gt;
+    &lt;legend&gt;&lt;h1 tabindex="-1" style="margin:0"&gt;When will you start this job?&lt;/h1&gt;&lt;/legend&gt;
+    &lt;div class="hint" id="start-hint"&gt;For example, 1 3 2027&lt;/div&gt;
+    ${errFor("start")}
+    &lt;div class="date-inputs"&gt;
+      &lt;div&gt;&lt;label for="start-day"&gt;Day&lt;/label&gt;&lt;input type="text" id="start-day" inputmode="numeric" maxlength="2" value="${esc(S.startD)}"&gt;&lt;/div&gt;
+      &lt;div&gt;&lt;label for="start-month"&gt;Month&lt;/label&gt;&lt;input type="text" id="start-month" inputmode="numeric" maxlength="2" value="${esc(S.startM)}"&gt;&lt;/div&gt;
+      &lt;div class="yr"&gt;&lt;label for="start-year"&gt;Year&lt;/label&gt;&lt;input type="text" id="start-year" inputmode="numeric" maxlength="4" value="${esc(S.startY)}"&gt;&lt;/div&gt;
+    &lt;/div&gt;
+  &lt;/fieldset&gt;&lt;/div&gt;&lt;button type="button" class="btn" data-submit&gt;Continue&lt;/button&gt;&lt;/div&gt;
+  ${note("start date – new question", [
+    "Only shown to customers who have not started the job yet. GOV.UK date input pattern, with an example in the hint and separate day, month and year boxes.",
+    "The date must be today or in the future. If the customer has already started, they’re asked to go back and answer ‘Yes’.",
+    "On the next page the income question asks what they expect to be paid in a year.",
+    "To confirm with SLC: is there a limit on how far ahead the start date can be? The prototype accepts up to 12 months ahead."])}`,
+  submit: c =&gt; {
+    const d = $("#start-day").value.trim(), m = $("#start-month").value.trim(), y = $("#start-year").value.trim();
+    S.startD = d; S.startM = m; S.startY = y;
+    const dt = startDate(), lim = today0(); lim.setFullYear(lim.getFullYear() + 1);
+    const all = ["start-day","start-month","start-year"], miss = all.filter((f, i) =&gt; ![d, m, y][i]);
+    const E = (id, msg, fields = all) =&gt; errors = [{id, group:"start", fields, msg}];
+    if (!d &amp;&amp; !m &amp;&amp; !y) return E("start-day", "Enter the date you’ll start this job");
+    if (miss.length) return E(miss[0], `Date you’ll start this job must include a ${miss.map(f =&gt; f.split("-")[1]).join(" and ")}`, miss);
+    if (!dt) return E("start-day", "Date you’ll start this job must be a real date");
+    if (dt &lt; today0()) return E("start-day", "Date you’ll start this job must be today or in the future. If you’ve already started, go back and select ‘Yes’");
+    if (dt &gt; lim) return E("start-day", "Date you’ll start this job must be within the next 12 months");
+    errors = []; saved(c, "currency");
+  }},
+
+/* ---------- Which currency are you paid in (27 November board: its own page) ---------- */
+currency: { render: c =&gt; `${backLink(notStarted() ? "startdate" : "started", c)}${errSummary()}
+  &lt;div class="form" data-form&gt;&lt;div class="form-group${hasErr("cur")}"&gt;
+    &lt;h1 tabindex="-1"&gt;&lt;label for="cur" style="margin:0"&gt;Which currency are you paid in?&lt;/label&gt;&lt;/h1&gt;
+    &lt;div class="hint" id="cur-hint"&gt;If you’re paid in more than one currency, choose the one most of your pay is in. Select the box to see the list, or start typing.&lt;/div&gt;
+    ${errFor("cur")}
+    &lt;div class="ac ac-dropdown w-20"&gt;&lt;input type="text" id="cur" aria-describedby="cur-hint" value="${S.currency ? esc(`${CUR[S.currency][0]} (${S.currency})`) : ""}"&gt;&lt;/div&gt;
+  &lt;/div&gt;&lt;button type="button" class="btn" data-submit&gt;Continue&lt;/button&gt;&lt;/div&gt;
+  ${note("currency – its own question", [
+    "&lt;strong&gt;Changed (27 November, review):&lt;/strong&gt; one dropdown list of every currency, in alphabetical order. The radios (local currency, pounds, US dollars, euros) are removed. Showing the customer’s local currency first could hint that their country is treated differently, and customers must not be able to tell which journey they’re on.",
+    "Same type-ahead dropdown as job title: select the box to see the whole list, or type to filter (for example ‘dollar’ or ‘AUD’). GOV.UK recommends an autocomplete rather than a plain select for long lists.",
+    "Nothing is selected in advance, so customers make an active choice.",
+    "&lt;strong&gt;Changed (27 November board):&lt;/strong&gt; ‘Currency’ is its own page before the income question (‘What is your gross annual income?’ from V7). This follows ‘one thing per page’ and keeps the income page shorter.",
+    "The income page then shows the currency next to the amount box, so customers enter the amount in the right currency."])}`,
+  setup: () =&gt; {
+    autocomplete($("#cur"), Object.entries(CUR).sort((a,b) =&gt; a[1][0].localeCompare(b[1][0])).map(([k,v]) =&gt; ({label:`${v[0]} (${k})`, alt:k.toLowerCase()})), {min:0, max:200, none:"No currency found. Check your spelling."});
+  },
+  submit: c =&gt; {
+    const t = $("#cur").value.trim().toLowerCase(); errors = [];
+    if (!t) return errors = [{id:"cur", msg:"Select the currency you’re paid in"}];
+    const m = Object.entries(CUR).find(([code, n]) =&gt; `${n[0]} (${code})`.toLowerCase() === t || n[0].toLowerCase() === t || code.toLowerCase() === t);
+    if (!m) return errors = [{id:"cur", msg:"Select a currency from the list"}];
+    const k = m[0];
+    if (k !== S.currency) { S.amount = null; S.amountRaw = ""; }   // amount must be in the new currency
+    S.currency = k; saved(c, "income");
+  }},
+
+income: { render: c =&gt; {
+  const ns = notStarted(), cur = S.currency;
+  return `${backLink("currency", c)}${errSummary()}
+  &lt;div class="form" data-form&gt;
+    &lt;h1 tabindex="-1"&gt;What is your gross annual income?&lt;/h1&gt;
+    &lt;p&gt;This is the total amount you earn from this job in a year, before anything is taken off, such as tax or pension.${ns ? " As you have not started this job yet, tell us what you expect to be paid." : ""}&lt;/p&gt;
+    &lt;h2 class="h-m"&gt;What to include&lt;/h2&gt;
+    &lt;p&gt;Depending on how people are usually paid in your country, this may include:&lt;/p&gt;
+    &lt;ul class="list"&gt;&lt;li&gt;basic salary or wages&lt;/li&gt;&lt;li&gt;regular overtime payments&lt;/li&gt;&lt;li&gt;commission&lt;/li&gt;&lt;li&gt;annual or performance-related bonuses&lt;/li&gt;
+      &lt;li&gt;other regular allowances, such as shift, housing or transport allowances&lt;/li&gt;&lt;li&gt;any extra salary payments, such as a 13th or 14th month’s salary&lt;/li&gt;
+      &lt;li&gt;any other regular income from this job that is part of your total earnings&lt;/li&gt;&lt;/ul&gt;
+    &lt;p&gt;Do not take off any tax, pension or social security payments.&lt;/p&gt;
+    &lt;div class="form-group${hasErr("amount")}"&gt;
+      &lt;label class="strong" for="amount"&gt;Gross annual income&lt;/label&gt;
+      &lt;div class="hint" id="amount-hint"&gt;In ${CUR[cur][0]} (${cur})&lt;/div&gt;
+      ${errFor("amount")}
+      &lt;div class="input-wrap"&gt;&lt;div class="prefix" aria-hidden="true"&gt;${cur}&lt;/div&gt;&lt;input type="text" class="w-10" id="amount" inputmode="decimal" spellcheck="false" aria-describedby="amount-hint" value="${esc(S.amountRaw ?? "")}"&gt;&lt;/div&gt;
+    &lt;/div&gt;
+    &lt;button type="button" class="btn" data-submit&gt;Continue&lt;/button&gt;
+  &lt;/div&gt;
+  ${note("annual income", [
+    "&lt;strong&gt;Changed in V7 (1 December, user feedback):&lt;/strong&gt; customers were confused by ‘before tax’. The question is now ‘What is your gross annual income?’, explained in plain words: ‘before anything is taken off, such as tax or pension’. ‘Do not take off any tax, pension or social security payments’ covers customers who pay their own tax. ‘For example, 42000’ is removed from the hint; ‘In [currency] ([code])’ stays because screen readers do not read the code in front of the box.",
+    "&lt;strong&gt;Changed (27 November):&lt;/strong&gt; currency is no longer on this page – it has its own question first, as on the board. The currency code now sits in front of the amount box (GOV.UK input prefix), and the hint names the currency.",
+    "&lt;strong&gt;Changed (27 November, review):&lt;/strong&gt; the ‘Help working out your annual income’ section is removed – too complicated and too many messages stacked on one page. The ‘What to include’ list is enough.",
+    "&lt;strong&gt;Changed in V4 (GDS review, 28 November):&lt;/strong&gt; uses ‘job’, not ‘employment’, so the same word is used for the same thing on every new page. ‘Employment’ stays only in the service name and the as-is employment status question. V3 used ‘employment’ to match the board, so SLC to confirm (decision log D-03).",
+    "Customers who have not started the job yet are asked what they expect to be paid.",
+    "Customers give one annual total. There is no ‘a year, a month or a week’ choice.",
+    "Housing and other allowances are named because they are a large part of pay in some countries (for example the UAE) and are easy to leave out.",
+    "&lt;strong&gt;Changed in V6 (orange sticky, R1 flow): country-specific income check.&lt;/strong&gt; Country → job title available in the country data set → income range. The amount is converted to the country’s currency if the customer is paid in another currency. Illustrative tolerance: below half the low end, or more than 2.5 times the high end, fails. Only full-time customers with a job title in the list reach the check.",
+    "&lt;strong&gt;Routing (27 November board):&lt;/strong&gt; customers whose job title matched the database go through the income check (‘Checking your answers’, after ‘Accept and submit’). A first failed check shows (from V7) the interruption page ‘Is your gross annual income correct?’ – one chance to change the amount, with no warning (routing rule R-09). If it passes they stay on the No Evidence route. If it fails they go to the upload evidence route, &lt;strong&gt;with no warning message&lt;/strong&gt; (orange sticky: ‘Do we need to design a warning message? No. We want to learn user behaviour and test our base on trust assumption’). Customers whose job title did not match skip the income check.",
+    "&lt;strong&gt;Board questions on the income check:&lt;/strong&gt; range or median? What is the risk tolerance level?",
+    "&lt;strong&gt;Wording to be confirmed:&lt;/strong&gt; Christine (SLC) to share the wording for this screen."])}`; },
+  submit: c =&gt; {
+    const raw = $("#amount").value.trim(), n = Number(raw.replace(/[,\s]|^[^\d.-]+/g, ""));
+    errors = []; S.amountRaw = raw;
+    if (!raw) errors.push({id:"amount", msg:"Enter your gross annual income"});
+    else if (isNaN(n) || !/\d/.test(raw)) errors.push({id:"amount", msg:"Gross annual income must be a number, like 42000 or 3500.50"});
+    else if (n &lt;= 0) errors.push({id:"amount", msg:"Gross annual income must be more than 0"});
+    if (errors.length) { S.amount = null; return; }
+    S.amount = Math.round(n*100)/100;
+    // V7.4: the income check runs HERE, on Continue. Already on the upload evidence route: no check.
+    if (onEvidenceRoute() || firstMissing() !== "answers") return saved(c, "answers");
+    if (c) S.changeCount = (S.changeCount || 0) + 1;
+    errors = []; runCheck(); go("checking");
+  }},
+
+checking: { render: () =&gt; { setTimeout(() =&gt; { if (route().page === "checking") go(S.afterChecking || firstMissing(), false, {replace:true}); }, 1400);
+  return `&lt;div class="loading" role="status"&gt;&lt;span class="spinner" aria-hidden="true"&gt;&lt;/span&gt;&lt;h1 class="h-m" style="margin:0" tabindex="-1"&gt;Checking your answers…&lt;/h1&gt;&lt;/div&gt;`; } },
+
+answers: { render: () =&gt; { const recap = onEvidenceRoute() &amp;&amp; !!S.uploaded; return `
+  ${recap ? backLink("upload") : backLink("income")}
+  &lt;h1 tabindex="-1"&gt;Check your answers before submitting your details&lt;/h1&gt;
+  &lt;h2 class="h-m"&gt;Your circumstances&lt;/h2&gt;
+  &lt;dl class="summary"&gt;${circumstanceRows(true)}&lt;/dl&gt;
+  &lt;h2 class="h-m"&gt;Your work and income&lt;/h2&gt;
+  &lt;dl class="summary"&gt;${workRows(true)}&lt;/dl&gt;
+  ${recap ? `&lt;h2 class="h-m"&gt;Your evidence&lt;/h2&gt;&lt;dl class="summary"&gt;${row("Evidence uploaded", esc(S.uploaded.join(", ")), "upload", "evidence uploaded")}&lt;/dl&gt;` : ""}
+  &lt;h2 class="h-m"&gt;Now submit your details&lt;/h2&gt;
+  &lt;p&gt;By submitting your details you confirm that, to the best of your knowledge, the information you’ve given is correct and complete.&lt;/p&gt;
+  &lt;div class="warn"&gt;&lt;span class="warn-icon" aria-hidden="true"&gt;!&lt;/span&gt;&lt;strong class="warn-text"&gt;&lt;span class="vh"&gt;Warning&lt;/span&gt;Any information found to be false may be regarded as fraudulent.&lt;/strong&gt;&lt;/div&gt;
+  &lt;div class="form" data-form&gt;&lt;button type="button" class="btn" data-submit&gt;Accept and submit&lt;/button&gt;&lt;/div&gt;
+  ${note("check answers – no instant result", [
+    "&lt;strong&gt;Changed in V8.2 (18 December, team decision – keep):&lt;/strong&gt; the section heading ‘Now submit your details’ and the statement ‘By submitting your details you confirm that, to the best of your knowledge, the information you’ve given is correct and complete.’ stay as in the earlier prototype (team request – keep ‘to the best of your knowledge’). Then: the last thing before ‘Accept and submit’ is the current (BAU) warning, shown as GOV.UK warning text (‘!’ icon, bold), copied word for word from the BAU ‘Check and confirm’ screen: ‘Any information found to be false may be regarded as fraudulent.’ It replaces ‘…recalculated and you may be charged a higher fixed monthly amount.’ Same on every route (one template).",
+    `&lt;strong&gt;Changed in V8 (18 December, R3 board):&lt;/strong&gt; ‘Your employer’s industry’ now comes before ‘Job title’. Tags so far: ${tagsText()}.`,
+    recap ? "&lt;strong&gt;V7 recap (1 December board):&lt;/strong&gt; this customer is on the upload evidence route and has uploaded evidence. This is the last check before submitting. ‘Accept and submit’ → ‘Thanks, you’re done’. Changes made here do &lt;strong&gt;not&lt;/strong&gt; run the income check again." : onEvidenceRoute() ? "&lt;strong&gt;V7:&lt;/strong&gt; on the upload evidence route, evidence not uploaded yet. ‘Accept and submit’ goes to ‘You need to upload evidence’." : "&lt;strong&gt;New in V7 (1 December board):&lt;/strong&gt; customers on the upload evidence route see this page again after uploading evidence, as a recap with a ‘Your evidence’ section, and submit from there. The ‘By submitting…’ declaration is the confirmation (no checkbox, team to confirm).",
+    "&lt;strong&gt;Changed in V6 (30 November): ‘submit’ at the final step on every route.&lt;/strong&gt; The heading, section heading, declaration and button now say ‘submit’ (‘Accept and submit’). The confirmation panel says ‘Details submitted’. This reverses the V4 ‘send’ wording at the team’s request (decision D-01).",
+    `&lt;strong&gt;Change details (R1 flow):&lt;/strong&gt; each Change link goes back to the step that needs changing, then returns here. &lt;strong&gt;Tracking (orange sticky):&lt;/strong&gt; every change made from this page is counted for the session and saved with the application. Changes so far: ${S.changeCount || 0}.`,
+    (r =&gt; `&lt;strong&gt;Route (R1 flow):&lt;/strong&gt; ${!fullTime() ? "part time or irregular hours – upload evidence route. Job title asked and saved (V7.1), no income check." : !jobMatched() ? "job title not in the list – upload evidence route, no income check." : !r ? "job title not in this country’s income data – upload evidence route, no income check." : `income check against ${r.currency} ${r.low.toLocaleString("en-GB")} to ${r.high.toLocaleString("en-GB")} a year (illustrative range for this job title in ${esc(S.country)}).`}`)(incomeRange()),
+    "&lt;strong&gt;Changed in V3 (25 November, orange sticky):&lt;/strong&gt; currency and annual income are now on separate lines, so customers check the amount and the currency separately. Both Change links go to the income page, where both are asked.",
+    "&lt;strong&gt;Upload evidence route (27 November board):&lt;/strong&gt; customers check their answers and submit first, then upload evidence. Changed 28 November: ‘Who do you work for?’ is now asked and shown for every customer, including those whose job title was not in the list.",
+    "&lt;strong&gt;Changed (27 November, review) – reversed in V8.2:&lt;/strong&gt; the warning was removed on 27 November (‘no warning message’). The team has put the BAU fraud warning back.",
+    "&lt;strong&gt;Changed in V5 (29 November):&lt;/strong&gt; the income check runs when the customer selects ‘Accept and submit’ (V6 wording), then everyone sees ‘Checking your answers’. Pass: Details submitted. First fail: from V7 the interruption page ‘Is your gross annual income correct?’ (one second chance, no warning, nothing sent yet). Second fail, or the customer confirms the amount: upload evidence route. Job title not in the list: upload evidence route, no income check.",
+    (c =&gt; c ? `&lt;strong&gt;Job title code (stored, not shown to customers):&lt;/strong&gt; ISCO-08 ${c.code} ${c.unitGroup} – major group ${c.code[0]}, ${c.majorGroup}${c.toConfirm ? " (best match, to confirm)" : ""}.` : "&lt;strong&gt;Job title code:&lt;/strong&gt; none – the job title is not in the list.")(jobCode()),
+    "&lt;strong&gt;V4 (GDS review, 28 November, now reversed in V6):&lt;/strong&gt; V4 changed ‘Accept and submit’ to ‘Accept and send’, and ‘submit’ to ‘send’ in the heading, section heading and declaration.",
+    "The instant repayment calculation is removed.",
+    "Version 2 changed ‘send’ to ‘submit’ throughout. V4 changed it back to ‘send’. V6 returns to ‘submit’ (see above).",
+    "New rows: who you work for, whether they’ve started the job and the start date. Type of work moves to ‘Your work and income’ because it’s now asked after the country.",
+    "Changed after review: ‘What happens next’, the evidence paragraph and the warning message are removed from this page. They appear once, on the confirmation page with the reference number."])}`; },
+  submit: () =&gt; {
+    errors = [];
+    // V7: on the upload evidence route the details are submitted from the recap, after uploading. No income check.
+    if (onEvidenceRoute()) { if (!S.uploaded) return go("upload-intro"); submitDetails(); return go("done"); }
+    // V7.4: the check already ran after the income page. Safety net if an answer changed here.
+    if (submitOutcome() === "noEvidence") { submitDetails(); return go("done"); }
+    runCheck(); go("checking");
+  }},
+
+/* ---------- V7: interruption page – one second chance after a first failed income check (V5–V6: 'Check your annual income') ---------- */
+"is-your-income-correct": { render: () =&gt; `
+  ${backLink("income")}
+  &lt;div class="panel-int"&gt;
+    &lt;h1 tabindex="-1"&gt;Is your gross annual income correct?&lt;/h1&gt;
+    &lt;p&gt;You’ve told us your gross annual income is &lt;strong&gt;${S.currency} ${new Intl.NumberFormat("en-GB").format(S.amount)}&lt;/strong&gt; a year.&lt;/p&gt;
+    &lt;div class="actions" data-form&gt;&lt;button type="button" class="btn-inv" data-submit&gt;Yes, this is correct&lt;/button&gt;&lt;a href="#currency" class="inv" id="change-income"&gt;No, change my income&lt;/a&gt;&lt;/div&gt;
+  &lt;/div&gt;
+  ${note("interruption page – one second chance", [
+    "&lt;strong&gt;Changed in V8 (18 December, R3 board):&lt;/strong&gt; &lt;strong&gt;full time only&lt;/strong&gt;, after a first failed income check. Part time and irregular hours no longer see this page – they go straight to ‘You need to upload evidence’. Yes → routing_decision ‘Evidence’. No → currency → income → check again (one chance). Board question still open: ‘One chance to correct from warning – then routed to evidence?’",
+    "&lt;strong&gt;Changed in V7.5 (1 December):&lt;/strong&gt; No, change my income → ‘Which currency are you paid in?’ first, then the income page (the mistake may be the currency). Continue on the income page runs the check again.",
+    "&lt;strong&gt;Changed in V7.4 (1 December):&lt;/strong&gt; shown straight after the income page – the income check runs when the customer selects Continue. Yes → You need to upload evidence → upload → Check your answers → Accept and submit → Thanks, you’re done. No → income page → Continue → check again. Wording: ‘You’ve told us your gross annual income is …’.",
+    "&lt;strong&gt;New in V7 (1 December board):&lt;/strong&gt; GOV.UK Interruption page pattern (Panel component, interruption variant). Replaces V5–V6 ‘Check your annual income’. Kept simple at the team’s request: the question, a recap of the amount and currency entered, then Yes or No. No form fields in the panel.",
+    "&lt;strong&gt;Changed in V7.2 (1 December):&lt;/strong&gt; also shown once to &lt;strong&gt;part time and irregular hours&lt;/strong&gt; customers after ‘Accept and submit’ (same question as the full-time failed check), to capture whether they confirm or change their income. They have no income check: Yes → upload evidence; No → change income → Check your answers → ‘Accept and submit’ → upload evidence.",
+    "Full time: only shown to customers whose income check fails the &lt;strong&gt;first&lt;/strong&gt; time they select ‘Accept and submit’. Nothing has been submitted yet.",
+    "&lt;strong&gt;No warning:&lt;/strong&gt; the page does not say the income check failed, gives no range and does not mention evidence.",
+    "&lt;strong&gt;Yes, this is correct&lt;/strong&gt; → ‘You need to upload evidence’ → upload → Check your answers (recap, with the evidence) → ‘Accept and submit’ → ‘Thanks, you’re done’.",
+    "&lt;strong&gt;No, change my income&lt;/strong&gt; → the income page → Check your answers → ‘Accept and submit’ → income check again. Pass: No Evidence route. Fail: straight to ‘You need to upload evidence’, with no second interruption.",
+    "&lt;strong&gt;Build note:&lt;/strong&gt; the interruption panel needs GOV.UK Frontend v6.4.0 or later."])}`,
+  setup: () =&gt; $("#change-income").addEventListener("click", () =&gt; { S.confirmIncome = "no"; }),
+  submit: () =&gt; { errors = []; S.confirmIncome = "yes"; S.routingDecision = "Evidence"; toEvidenceRoute(); go("upload-intro"); }},
+
+evidence: { render: () =&gt; `
+  ${backHistory()}
+  &lt;h1 tabindex="-1"&gt;Evidence you may be asked for&lt;/h1&gt;
+  &lt;p&gt;You do not need to send anything now. If we need evidence, we’ll contact you and tell you exactly what to send and how.&lt;/p&gt;
+  &lt;p&gt;To be ready, keep these documents:&lt;/p&gt;
+  &lt;ul class="list"&gt;
+    &lt;li&gt;your payslips for the last 3 months, or for the last 12 months if your hours or pay change&lt;/li&gt;
+    &lt;li&gt;your employment contract, or a letter from your employer confirming your pay, bonuses and allowances&lt;/li&gt;
+    &lt;li&gt;your tax return or end-of-year tax statement from the country where you work, if you have one&lt;/li&gt;
+    &lt;li&gt;bank statements showing your pay going into your account&lt;/li&gt;
+  &lt;/ul&gt;
+  &lt;p&gt;Your documents should show your name, your employer’s name and the amounts you were paid before anything was taken off, such as tax.&lt;/p&gt;
+  &lt;p&gt;&lt;a href="#" data-back&gt;Go back&lt;/a&gt;&lt;/p&gt;
+  ${note("evidence guidance", ["Prototype content. The documents listed need to be confirmed against SLC’s evidence policy, including what happens with documents that are not in English or Welsh."])}` },
+
+done: { render: () =&gt; `
+  ${asis()}
+  &lt;div class="panel"&gt;&lt;h1 tabindex="-1" style="margin:0"&gt;Thanks, you’re done&lt;/h1&gt;&lt;/div&gt;
+  &lt;h2 class="h-m"&gt;What happens next?&lt;/h2&gt;
+  &lt;p&gt;Your details have been submitted successfully. You will receive an email confirmation within the next 24 hours.&lt;/p&gt;
+  &lt;p&gt;If we need anything else from you we will be in touch.&lt;/p&gt;
+  &lt;p&gt;We will contact you each year to ask for up-to-date details.&lt;/p&gt;
+  &lt;p&gt;You must tell us straight away if your job, income or the country you live in changes.&lt;/p&gt;
+  &lt;p&gt;We may already have sent you a paper form. If you receive this form please ignore it.&lt;/p&gt;
+  &lt;h2 class="h-m"&gt;Help us improve this service&lt;/h2&gt;
+  &lt;p&gt;&lt;a href="#feedback"&gt;Tell us what you think of this service&lt;/a&gt; (takes 1 minute).&lt;/p&gt;
+  &lt;p&gt;&lt;a href="#start" id="restart"&gt;Start the prototype again&lt;/a&gt;&lt;/p&gt;
+  ${note("final page – every route", [
+    "&lt;strong&gt;Fixed in V7.3 (1 December, team decision – keep as it is):&lt;/strong&gt; every route ends on this page – the current ‘Thanks, you’re done’ page – including the No Evidence route (which showed ‘Details submitted’ in V4–V7.2). Do not change the wording or layout of this page.",
+    "&lt;strong&gt;Changed in V7 (1 December board):&lt;/strong&gt; customers now upload their evidence, check their answers again (recap) and select ‘Accept and submit’ before they see this page.",
+    (r =&gt; r ? `&lt;strong&gt;Capture and save (R1 flow, SLC own database) – what this application saves:&lt;/strong&gt; experiment_condition ${r.experimentCondition}; routing_decision ${r.routingDecision === null ? "null" : r.routingDecision}; risk_sampled ${r.riskSampled === null ? "null" : r.riskSampled}; route ${r.route}${r.evidenceReason ? ` (${r.evidenceReason})` : ""}; country ${esc(r.country)}; type of job ${r.typeOfJob}; job title ${r.jobTitle ? esc(r.jobTitle) : "not asked"}${r.isco08 ? ` (ISCO-08 ${r.isco08})` : ""}; industry ${esc(r.industry)}; annual income ${r.annualIncome} ${r.currency}${r.incomeRangeUsed ? `; range used ${r.incomeRangeUsed.currency} ${r.incomeRangeUsed.low} to ${r.incomeRangeUsed.high}` : ""}; second chance shown ${r.secondChanceShown ? "yes" : "no"}; changes before submitting ${r.changesBeforeSubmitting}.` : "No record saved yet.")(S.record),
+    "&lt;strong&gt;Changed in V6 (R1 flow):&lt;/strong&gt; this route now also covers customers who work part time or irregular hours, and customers whose job title has no income data for their country. The page already says ‘Your details have been submitted’, which matches ‘Accept and submit’.",
+    "&lt;strong&gt;Changed (27 November board):&lt;/strong&gt; on the upload evidence route – job title not in the list, or failed income check – customers submit on check your answers, then upload evidence, then see this page. There is nothing left for them to do when they reach it.",
+    "&lt;strong&gt;Board question:&lt;/strong&gt; trigger OPEX? A caseworker reviews these cases.",
+    "&lt;strong&gt;Orange sticky:&lt;/strong&gt; uses the current (BAU) ‘Thanks, you’re done’ page that customers see after uploading evidence, with the ‘Tell us what you think of this service’ link added. Text is copied from the current page as it is.",
+    "&lt;strong&gt;Board question – is it worth adding the evidence checklist here, even though they’ve uploaded their evidence?&lt;/strong&gt; Suggest no. They have just done the action we asked for. A checklist at this point could make them think they still need to send more, which could lead to duplicate uploads and contact. ‘If we need anything else from you we will be in touch’ already covers follow-up. The list of evidence is already shown before upload, on ‘You need to upload evidence’.",
+    "The current BAU wording does not fully follow GOV.UK style, for example ‘What happens next?’ has a question mark and ‘please ignore it’. It is kept as it is because this is the current page; tidy it up if SLC updates the BAU page.",
+    "&lt;strong&gt;TBD (board):&lt;/strong&gt; can customers save their status if they don’t upload evidence straight away? Can the robotic process trigger CLASS to email the COCD upload evidence link automatically?",
+    "&lt;strong&gt;Questions on the board:&lt;/strong&gt; will this case go to an agent in OPEX to work out the repayment amount and schedule? Next experiment idea: could the repayment threshold be worked out by AI for customers who pass the income check?",
+    "The confirmation email stays as it is today (subject: ‘Thank you for updating your employment details’).",
+    `Prototype only: ${S.uploaded ? `file selected: ${esc(S.uploaded.join(", "))}. ` : ""}Nothing is uploaded.`])}`,
+  setup: () =&gt; $("#restart").addEventListener("click", () =&gt; { S = {}; }) },
+
+/* ---------- As-is: COCD BAU evidence upload (failed income check only) ---------- */
+"upload-intro": { render: c =&gt; `
+  ${backLink("income")}
+  ${asis()}
+  &lt;h1 tabindex="-1" class="h-m"&gt;You need to upload evidence&lt;/h1&gt;
+  &lt;p&gt;You will need to provide one of the following items of evidence of your gross annual income (before anything is taken off, such as tax or pension):&lt;/p&gt;
+  &lt;ul class="list"&gt;&lt;li&gt;payslips covering the last 3 months, or&lt;/li&gt;&lt;li&gt;a copy of your employment contract, which needs to be signed and dated within the last 6 months&lt;/li&gt;&lt;/ul&gt;
+  &lt;p&gt;If you do not have the evidence we’ve asked for, you should try to give us as much as you can. For example, if we’ve asked for 3 payslips and you only have 2, give us what you have.&lt;/p&gt;
+  &lt;p&gt;If you cannot give us any evidence at all, you should provide a cover letter explaining your situation. You will not be able to continue telling us about your change in circumstances if you do not upload the information we need.&lt;/p&gt;
+  &lt;a href="#upload" role="button" class="btn"&gt;Continue&lt;/a&gt;
+  ${note("route back to the current evidence upload (COCD)", [
+    `&lt;strong&gt;V8 (R3 board) – who sees this page:&lt;/strong&gt; part time and irregular hours; full time whose job title is not in the country-specific database; full time who failed the income check and confirmed it (or failed again after changing it). &lt;strong&gt;Live service only (not simulated, V8.1):&lt;/strong&gt; full time who &lt;strong&gt;passed&lt;/strong&gt; but were picked for the &lt;strong&gt;10% risk sample&lt;/strong&gt; (routing_decision ‘Accept’, risk_sampled TRUE) also see this page. Same page for everyone. Reason saved: ${S.evidenceReason || "–"}.`,
+    "&lt;strong&gt;Changed in V7 (1 December board):&lt;/strong&gt; reached before submitting – after ‘Accept and submit’, or after ‘Yes, this is correct’ on the interruption page. After uploading, customers see Check your answers again (recap) and submit from there. Only the income wording changes on this page.",
+    "Current service screen. Customers who fail the income check and confirm their answers are routed back to the current COCD evidence upload journey, so the evidence is handled by the existing process.",
+    "&lt;strong&gt;Changed (27 November board):&lt;/strong&gt; customers reach this page after they select ‘Accept and submit’ on check your answers. From V6 (R1 flow) it’s shown to customers who work part time or irregular hours, whose job title was not in the list or not in their country’s income data, or who failed the income check (after the one second chance). There is no warning page before it.",
+    "Only reachable on the upload evidence route, before submitting."])}` },
+
+upload: { render: c =&gt; `
+  ${backLink("upload-intro")}${errSummary()}
+  ${asis()}
+  &lt;h1 tabindex="-1" class="h-m"&gt;Upload your supporting evidence&lt;/h1&gt;
+  &lt;p&gt;You can add more than one item of evidence on this page.&lt;/p&gt;
+  &lt;h2 class="h-m"&gt;What we accept&lt;/h2&gt;
+  &lt;p&gt;We can accept a digital photograph or a scan of your evidence. The image you upload must:&lt;/p&gt;
+  &lt;ul class="list"&gt;&lt;li&gt;show the entire document&lt;/li&gt;&lt;li&gt;be clear and readable&lt;/li&gt;&lt;li&gt;be a BMP, JPEG, PDF, PNG or TIFF file&lt;/li&gt;&lt;/ul&gt;
+  &lt;p&gt;Do not upload an image which is:&lt;/p&gt;
+  &lt;ul class="list"&gt;&lt;li&gt;over 16MB in size&lt;/li&gt;&lt;li&gt;protected by a password&lt;/li&gt;&lt;/ul&gt;
+  &lt;details&gt;&lt;summary&gt;I cannot upload my supporting evidence&lt;/summary&gt;&lt;div class="d-body"&gt;&lt;p&gt;In the live service this explains other ways to send evidence. It is not part of this prototype.&lt;/p&gt;&lt;/div&gt;&lt;/details&gt;
+  &lt;div class="form" data-form&gt;&lt;div class="form-group${hasErr("file")}"&gt;
+    &lt;label class="strong" for="file"&gt;Upload a file&lt;/label&gt;${errFor("file")}
+    &lt;input type="file" id="file" multiple accept=".bmp,.jpg,.jpeg,.pdf,.png,.tif,.tiff"&gt;
+  &lt;/div&gt;&lt;button type="button" class="btn" data-submit&gt;Continue&lt;/button&gt;&lt;/div&gt;
+  ${note("upload screen", [
+    "Current service screen, copied as-is from COCD. In this prototype any file works and nothing is uploaded.",
+    "&lt;strong&gt;Changed in V7 (1 December board):&lt;/strong&gt; Continue goes to Check your answers (recap, with a ‘Your evidence’ section). The customer submits from there. Until V6 it went straight to ‘Thanks, you’re done’.",
+    "Board question: can the feedback link be shown after customers finish uploading evidence? Yes – the acknowledgement page (‘Thanks, you’re done’) has the ‘Tell us what you think of this service’ link."])}`,
+  submit: () =&gt; {
+    const f = $("#file"); if (!f.files || !f.files.length) return errors = [{id:"file", msg:"Select a file to upload"}];
+    S.uploaded = [...f.files].map(x =&gt; x.name); errors = []; go("answers");   // V7: recap, then submit
+  }},
+
+feedback: { render: () =&gt; `
+  ${backHistory()}${errSummary()}
+  &lt;h1 tabindex="-1"&gt;Give feedback on Update your employment details&lt;/h1&gt;
+  &lt;div class="form" data-form&gt;
+    &lt;div class="form-group${hasErr("ease")}"&gt;&lt;fieldset&gt;
+      &lt;legend class="h-m"&gt;&lt;h2 class="h-m" style="margin:0"&gt;How easy or difficult was it to update your employment details?&lt;/h2&gt;&lt;/legend&gt;
+      ${errFor("ease")}
+      ${radios("ease", {5:{label:"Very easy"}, 4:{label:"Easy"}, 3:{label:"Neither easy nor difficult"}, 2:{label:"Difficult"}, 1:{label:"Very difficult"}}, S.fbEase)}
+    &lt;/fieldset&gt;&lt;/div&gt;
+    &lt;div class="form-group${hasErr("improve")}"&gt;
+      &lt;h2 class="h-m" style="margin-bottom:10px"&gt;&lt;label for="improve" style="margin:0"&gt;Is there anything that almost stopped you finishing? (optional)&lt;/label&gt;&lt;/h2&gt;
+      &lt;div class="hint" id="improve-hint"&gt;Do not include personal or financial information, such as your Customer Reference Number or bank details.&lt;/div&gt;
+      ${errFor("improve")}
+      &lt;textarea id="improve" rows="5" aria-describedby="improve-hint"&gt;${esc(S.fbText)}&lt;/textarea&gt;
+    &lt;/div&gt;
+    &lt;div class="form-group"&gt;&lt;fieldset aria-describedby="ur-hint"&gt;
+      &lt;legend class="h-m"&gt;&lt;h2 class="h-m" style="margin:0"&gt;Help us improve the service for customers overseas&lt;/h2&gt;&lt;/legend&gt;
+      &lt;div class="hint" id="ur-hint"&gt;We’re working to improve the experience for customers who live overseas. Research sessions take place online, by video call.&lt;/div&gt;
+      &lt;div class="check"&gt;&lt;input type="checkbox" id="ur" ${S.fbUR ? "checked" : ""}&gt;&lt;label for="ur"&gt;I’m interested in taking part in user research&lt;/label&gt;&lt;/div&gt;
+    &lt;/fieldset&gt;&lt;/div&gt;
+    &lt;button type="button" class="btn" data-submit&gt;Send feedback&lt;/button&gt;
+  &lt;/div&gt;
+  ${note("feedback – new page", [
+    "New page from the collaboration board: 3 questions at most – a 1 to 5 rating, one optional free-text question, and a user research opt-in.",
+    "The rating uses the ease question from the board’s reference screen, on a 5-point scale (very easy to very difficult), so results can be reported as a score from 1 to 5.",
+    "The research opt-in is a single checkbox. We already have the customer’s email address, so we do not ask for contact details again. The research team should confirm consent wording with SLC’s data protection team.",
+    "Only the rating is required. The free-text box warns customers not to include personal or financial information."])}`,
+  submit: () =&gt; {
+    const v = $("input[name=ease]:checked"), t = $("#improve").value; errors = [];
+    S.fbText = t; S.fbUR = $("#ur").checked;
+    if (!v) errors.push({id:"ease", msg:"Select how easy or difficult it was to update your employment details"});
+    if (t.length &gt; 1200) errors.push({id:"improve", msg:"Your answer must be 1,200 characters or fewer"});
+    if (errors.length) return;
+    S.fbEase = v.value; go("thanks");
+  }},
+
+thanks: { render: () =&gt; `
+  &lt;div class="panel"&gt;&lt;h1 tabindex="-1" style="margin:0"&gt;Thank you for your feedback&lt;/h1&gt;&lt;/div&gt;
+  &lt;p&gt;We’ll use your feedback to improve this service.&lt;/p&gt;
+  ${S.fbUR ? `&lt;p&gt;As you’re interested in user research, someone from our research team may contact you at ${PERSON.email}.&lt;/p&gt;` : ""}
+  &lt;p&gt;&lt;a href="#start" id="restart2"&gt;Start the prototype again&lt;/a&gt;&lt;/p&gt;`,
+  setup: () =&gt; $("#restart2").addEventListener("click", () =&gt; { S = {}; }) }
+};
+
+/* ===================== Render loop ===================== */
+const NEEDS = {"is-your-income-correct": () =&gt; awaitingConfirm(), before: () =&gt; S.uk === "no" &amp;&amp; S.emp === "employed", done: () =&gt; !!S.ref, "upload-intro": () =&gt; onEvidenceRoute() &amp;&amp; !S.ref, upload: () =&gt; onEvidenceRoute() &amp;&amp; !S.ref, feedback: () =&gt; !!S.ref, thanks: () =&gt; !!S.fbEase};
+function render(focusErrors) {
+  const {page, change} = route(), fm = firstMissing();
+  if (page === "done" &amp;&amp; !S.ref &amp;&amp; onEvidenceRoute()) return go(S.uploaded ? "answers" : "upload-intro", false, {replace:true});
+  if (NEEDS[page] &amp;&amp; !NEEDS[page]()) return go(fm, false, {replace:true});
+  const filterOpen = (page === "more" || (page === "type" &amp;&amp; S.more === "no")) &amp;&amp; S.uk === "no" &amp;&amp; S.emp === "employed" &amp;&amp; S.loggedIn &amp;&amp; S.detailsDone &amp;&amp; S.toldDone &amp;&amp; !!leftDate() &amp;&amp; !!S.country &amp;&amp; inExperiment();
+  if (ORDER.includes(page) &amp;&amp; page !== "uk" &amp;&amp; page !== "status" &amp;&amp; !filterOpen) {
+    if (fm === "bau" || ORDER.indexOf(page) &gt; ORDER.indexOf(fm)) return go(fm, false, {replace:true});
+  }
+  // Match the current service: each screen keeps the header it has today
+  document.body.classList.toggle("legacy", page === "login");
+  $("#svc-name").textContent = page === "start" ? "Manage your student loan balance" : "Update your employment details";
+  $("#signout").hidden = !(S.loggedIn || page === "start");
+  const app = $("#app"), P = PAGES[page];
+  app.innerHTML = P.render(change);
+  const h1Text = app.querySelector("h1")?.textContent.trim().replace(/:$/, "") || "Update your employment details";
+  document.title = (errors.length ? "Error: " : "") + (h1Text === "Update your employment details" ? "" : h1Text + " – ") + "Update your employment details – GOV.UK";
+  P.setup?.();
+  // V4: error messages are announced with their field (aria-describedby), as GOV.UK Frontend does
+  app.querySelectorAll(".err-msg[id]").forEach(msg =&gt; {
+    const g = msg.closest(".form-group"); const t = g &amp;&amp; (g.querySelector("fieldset") || g.querySelector("input, textarea, select"));
+    if (t) t.setAttribute("aria-describedby", [t.getAttribute("aria-describedby"), msg.id].filter(Boolean).join(" "));
+  });
+  errors.forEach(e =&gt; (e.fields || []).forEach(f =&gt; document.getElementById(f)?.classList.add("input-err")));
+  const doSubmit = () =&gt; { P.submit(change); if (errors.length) render(true); };
+  app.querySelectorAll("[data-submit]").forEach(b =&gt; b.addEventListener("click", e =&gt; { e.preventDefault(); doSubmit(); }));
+  // Enter in a text box continues, as it would on a real form (type-ahead lists handle Enter themselves first)
+  app.querySelectorAll("[data-form] input[type=text], [data-form] input[type=password]").forEach(i =&gt; i.addEventListener("keydown", e =&gt; {
+    if (e.key === "Enter" &amp;&amp; !e.defaultPrevented &amp;&amp; i.getAttribute("aria-expanded") !== "true") { e.preventDefault(); doSubmit(); } }));
+  app.querySelectorAll("[data-back]").forEach(a =&gt; a.addEventListener("click", e =&gt; { e.preventDefault(); goBack(); }));
+  app.querySelectorAll("[data-focus]").forEach(a =&gt; a.addEventListener("click", e =&gt; { e.preventDefault(); e.stopPropagation(); document.getElementById(a.dataset.focus)?.focus(); }));
+  if (focusErrors) $("#err-sum")?.focus(); else { window.scrollTo(0, 0); (app.querySelector("h1") || app.querySelector("[tabindex]"))?.focus({preventScroll:true}); }
+}
+// Every in-page link (#page) moves to that screen without reloading
+document.addEventListener("click", e =&gt; {
+  const l = e.target.closest &amp;&amp; e.target.closest("a[href^='#']");
+  if (!l || e.defaultPrevented) return;
+  const key = l.getAttribute("href").slice(1);
+  if (!key || key === "main" || l.hasAttribute("data-back") || l.hasAttribute("data-focus")) return;
+  e.preventDefault();
+  const t = parseKey(key); go(t.page, t.change);
+});
+// Browser back and forward buttons
+window.addEventListener("popstate", () =&gt; { const t = parseKey(location.hash.slice(1)); SKIP_HASH = location.hash.slice(1); STACK.pop(); NAV = t; errors = []; render(); });
+window.addEventListener("hashchange", () =&gt; { const k = location.hash.slice(1); if (k === SKIP_HASH) { SKIP_HASH = null; return; }
+  const t = parseKey(k); if (t.page !== NAV.page || t.change !== NAV.change) { NAV = t; errors = []; render(); } });
+$("#toggle-notes").addEventListener("click", e =&gt; { e.preventDefault(); notesHidden = !notesHidden;
+  document.body.classList.toggle("hide-notes", notesHidden); e.target.textContent = notesHidden ? "Show design notes" : "Hide design notes"; render(); });
+$("#signout").addEventListener("click", e =&gt; { e.preventDefault(); S = {}; STACK = []; go("start", false, {replace:true}); });
+$("#start-again").addEventListener("click", e =&gt; { e.preventDefault(); S = {}; STACK = []; go("start", false, {replace:true}); });
+try { NAV = parseKey(location.hash.slice(1)); } catch (e) {}
+render();
+
+&lt;/script&gt;
+&lt;/body&gt;
+&lt;/html&gt;
+</template>
+<script>
+const SRC=document.getElementById('src').content.textContent;
+function frame(w,h){const f=document.createElement('iframe');f.width=w;f.height=h;f.srcdoc=SRC;f.title='Prototype at '+w+' pixels wide';return f;}
+function phone(w,h,label){const d=document.createElement('div');d.className='dev';d.innerHTML='<div class="label">'+label+'</div><div class="phone"><div class="screen"><div class="notch"></div></div></div>';d.querySelector('.screen').appendChild(frame(w,h));return d;}
+function tablet(){const d=document.createElement('div');d.className='dev';d.innerHTML='<div class="label">Tablet – 768 × 1024</div><div class="tablet"><div class="screen"></div></div>';d.querySelector('.screen').appendChild(frame(768,1024));return d;}
+function desktop(maxW){const W=1280,H=800;const s=Math.min(1,maxW/W);const d=document.createElement('div');d.className='dev';
+ d.innerHTML='<div class="label">Desktop – 1280 × 800'+(s<1?' (shown at '+Math.round(s*100)+'%)':'')+'</div><div class="desk"><div class="chrome"><i></i><i></i><i></i></div><div class="vp"></div></div>';
+ const vp=d.querySelector('.vp');vp.style.width=Math.round(W*s)+'px';vp.style.height=Math.round(H*s)+'px';const f=frame(W,H);f.style.transform='scale('+s+')';vp.appendChild(f);return d;}
+function show(m){const st=document.getElementById('stage');st.innerHTML='';const avail=Math.max(320,window.innerWidth-80);
+ if(m==='both'){st.appendChild(phone(390,844,'iPhone – 390 × 844'));st.appendChild(desktop(Math.max(500,avail-500)));}
+ if(m==='iphone')st.appendChild(phone(390,844,'iPhone – 390 × 844'));
+ if(m==='se')st.appendChild(phone(360,740,'Small phone – 360 × 740'));
+ if(m==='tablet')st.appendChild(tablet());
+ if(m==='desktop')st.appendChild(desktop(avail));
+ document.querySelectorAll('header button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.mode===m));}
+document.querySelectorAll('header button').forEach(b=>b.onclick=()=>show(b.dataset.mode));
+show('both');
+</script></body></html>

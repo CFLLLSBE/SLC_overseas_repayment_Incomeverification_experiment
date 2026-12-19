@@ -1,0 +1,19 @@
+{% extends "layouts/main.html" %}
+{% from "includes/design-note.html" import designNote, asIs %}
+{% block title %}Check and update your personal details{% endblock %}
+{% block content %}
+<div class="govuk-grid-row">
+  <div class="govuk-grid-column-two-thirds">
+    {{ asIs(not data.showDesignNotes) }}
+    <h1 class="govuk-heading-m">Check and update your personal details</h1>
+    <p class="govuk-hint">Update any details that are incorrect, as we’ll use these to keep you up to date.</p>
+    {{ govukSummaryList({ rows: [
+      { key: { text: "Email" }, value: { text: person.email }, actions: { items: [{ href: "/not-in-prototype", text: "Change", visuallyHiddenText: "email" }] } },
+      { key: { text: "Mobile telephone" }, value: { text: person.mobile }, actions: { items: [{ href: "/not-in-prototype", text: "Change", visuallyHiddenText: "mobile telephone" }] } },
+      { key: { text: "Home telephone" }, value: { text: person.home }, actions: { items: [{ href: "/not-in-prototype", text: "Change", visuallyHiddenText: "home telephone" }] } },
+      { key: { text: "Contact address" }, value: { html: person.address | join("<br>") }, actions: { items: [{ href: "/not-in-prototype", text: "Change", visuallyHiddenText: "contact address" }] } }
+    ] }) }}
+    <form method="post" novalidate>{{ govukButton({ text: "Continue" }) }}</form>
+  </div>
+</div>
+{% endblock %}

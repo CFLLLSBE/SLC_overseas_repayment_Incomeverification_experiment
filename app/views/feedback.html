@@ -1,0 +1,43 @@
+{% extends "layouts/main.html" %}
+{% from "includes/design-note.html" import designNote %}
+
+{% block title %}Give feedback on Update your employment details{% endblock %}
+
+{% block content %}
+<div class="govuk-grid-row">
+  <div class="govuk-grid-column-two-thirds">
+    {% if errorList %}{{ govukErrorSummary({ titleText: "There is a problem", errorList: errorList }) }}{% endif %}
+    <h1 class="govuk-heading-l">Give feedback on Update your employment details</h1>
+    <form method="post" novalidate>
+      {{ govukRadios({
+        name: "feedbackEase",
+        fieldset: { legend: { text: "How easy or difficult was it to update your employment details?", classes: "govuk-fieldset__legend--m" } },
+        items: items,
+        errorMessage: fieldErrors.feedbackEase if fieldErrors
+      }) }}
+      {{ govukCharacterCount({
+        id: "feedbackText", name: "feedbackText", maxlength: 1200,
+        label: { text: "Is there anything that almost stopped you finishing? (optional)", classes: "govuk-label--m" },
+        hint: { text: "Do not include personal or financial information, such as your Customer Reference Number or bank details." },
+        value: data.feedbackText,
+        errorMessage: fieldErrors.feedbackText if fieldErrors
+      }) }}
+      {{ govukCheckboxes({
+        name: "researchOptIn",
+        fieldset: { legend: { text: "Help us improve the service for customers overseas", classes: "govuk-fieldset__legend--m" } },
+        hint: { text: "We’re working to improve the experience for customers who live overseas. Research sessions take place online, by video call." },
+        items: [{ value: "yes", text: "I’m interested in taking part in user research", checked: "yes" in (data.researchOptIn or []) }]
+      }) }}
+      {{ govukButton({ text: "Send feedback" }) }}
+    </form>
+    {% call designNote("feedback – new page", not data.showDesignNotes) %}
+      <ul class="govuk-list govuk-list--bullet">
+        <li>New in version 2, from the collaboration board: 3 questions at most – a 1 to 5 rating, one optional free-text question and a user research opt-in.</li>
+        <li>The rating uses the ease question from the board’s reference screen, on a 5-point scale (very easy to very difficult), stored as 5 to 1 so it can be reported as a score.</li>
+        <li>The research opt-in is a single checkbox. We already have the customer’s email address, so we do not ask for contact details again. Confirm the consent wording with SLC’s data protection team.</li>
+        <li>Only the rating is required. The free-text box warns customers not to include personal or financial information.</li>
+      </ul>
+    {% endcall %}
+  </div>
+</div>
+{% endblock %}

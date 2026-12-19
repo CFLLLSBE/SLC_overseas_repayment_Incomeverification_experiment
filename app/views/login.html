@@ -1,0 +1,22 @@
+{% extends "layouts/main.html" %}
+{% from "includes/design-note.html" import designNote, asIs %}
+{% block title %}Login{% endblock %}
+{% block content %}
+<div class="govuk-grid-row">
+  <div class="govuk-grid-column-two-thirds">
+    {% if errorList %}{{ govukErrorSummary({ titleText: "There is a problem", errorList: errorList }) }}{% endif %}
+    {{ asIs(not data.showDesignNotes) }}
+    <div class="app-login-box">
+      <h1 class="govuk-heading-l">Login</h1>
+      <form method="post" novalidate>
+        {{ govukInput({ id: "user", name: "user", label: { text: "Email address or Customer Reference Number (CRN)", classes: "govuk-label--s" }, autocomplete: "username", value: data.user, errorMessage: fieldErrors.user if fieldErrors }) }}
+        <p class="govuk-body-s"><a class="govuk-link" href="/not-in-prototype">Forgotten your email address or CRN?</a></p>
+        {{ govukPasswordInput({ id: "password", name: "password", label: { text: "Password", classes: "govuk-label--s" }, errorMessage: fieldErrors.password if fieldErrors }) }}
+        <p class="govuk-body-s"><a class="govuk-link" href="/not-in-prototype">Forgotten your password?</a></p>
+        {{ govukButton({ text: "Continue" }) }}
+      </form>
+    </div>
+    <p class="govuk-hint govuk-!-margin-top-4">Prototype: enter anything to sign in.</p>
+  </div>
+</div>
+{% endblock %}

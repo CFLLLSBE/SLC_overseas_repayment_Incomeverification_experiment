@@ -1,0 +1,15 @@
+{% extends "layouts/main.html" %}
+{% from "includes/design-note.html" import designNote, asIs %}
+{% block title %}You’ve told us that you’re{% endblock %}
+{% block content %}
+<div class="govuk-grid-row">
+  <div class="govuk-grid-column-two-thirds">
+    {{ asIs(not data.showDesignNotes) }}
+    <h1 class="govuk-heading-m">You’ve told us that you’re:</h1>
+    <ul class="govuk-list govuk-list--bullet"><li>living overseas</li><li>employed</li></ul>
+    <p class="govuk-body govuk-!-margin-bottom-1"><a class="govuk-link" href="/live-in-uk">Change these answers</a></p>
+    <p class="govuk-body">The rest of this form should take 10 minutes.</p>
+    <form method="post" novalidate>{{ govukButton({ text: "Continue" }) }}</form>
+  </div>
+</div>
+{% endblock %}

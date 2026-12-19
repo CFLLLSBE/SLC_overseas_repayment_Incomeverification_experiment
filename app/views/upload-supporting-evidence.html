@@ -1,0 +1,35 @@
+{% extends "layouts/main.html" %}
+{% from "includes/design-note.html" import designNote, asIs %}
+{% block title %}Upload your supporting evidence{% endblock %}
+{% block content %}
+<div class="govuk-grid-row">
+  <div class="govuk-grid-column-two-thirds">
+    {% if errorList %}{{ govukErrorSummary({ titleText: "There is a problem", errorList: errorList }) }}{% endif %}
+    {{ asIs(not data.showDesignNotes) }}
+    <h1 class="govuk-heading-m">Upload your supporting evidence</h1>
+    <p class="govuk-body">You can add more than one item of evidence on this page.</p>
+    <h2 class="govuk-heading-m">What we accept</h2>
+    <p class="govuk-body">We can accept a digital photograph or a scan of your evidence. The image you upload must:</p>
+    <ul class="govuk-list govuk-list--bullet"><li>show the entire document</li><li>be clear and readable</li><li>be a BMP, JPEG, PDF, PNG or TIFF file</li></ul>
+    <p class="govuk-body">Do not upload an image which is:</p>
+    <ul class="govuk-list govuk-list--bullet"><li>over 16MB in size</li><li>protected by a password</li></ul>
+    {{ govukDetails({ summaryText: "I cannot upload my supporting evidence", text: "In the live service this explains other ways to send evidence. It is not part of this prototype." }) }}
+    <form method="post" novalidate>
+      {{ govukFileUpload({
+        id: "evidenceFile", name: "evidenceFile",
+        label: { text: "Upload a file", classes: "govuk-label--s" },
+        attributes: { multiple: true, accept: ".bmp,.jpg,.jpeg,.pdf,.png,.tif,.tiff" },
+        errorMessage: fieldErrors.evidenceFile if fieldErrors
+      }) }}
+      {{ govukButton({ text: "Continue" }) }}
+    </form>
+    {% call designNote("upload screen", not data.showDesignNotes) %}
+      <ul class="govuk-list govuk-list--bullet">
+        <li>Current service screen, copied as-is from COCD. In this prototype nothing is uploaded.</li>
+        <li><strong>Changed in V7 (1 December board):</strong> Continue goes to Check your answers (recap, with a ‘Your evidence’ section). The customer submits from there. Until V6, Continue went straight to ‘Thanks, you’re done’.</li>
+        <li>Board question: can the feedback link be shown after customers finish uploading evidence? Yes – the acknowledgement page (‘Thanks, you’re done’) has the ‘Tell us what you think of this service’ link.</li>
+      </ul>
+    {% endcall %}
+  </div>
+</div>
+{% endblock %}

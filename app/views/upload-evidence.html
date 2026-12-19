@@ -1,0 +1,28 @@
+{% extends "layouts/main.html" %}
+{% from "includes/design-note.html" import designNote, asIs %}
+{% block title %}You need to upload evidence{% endblock %}
+{% block content %}
+<div class="govuk-grid-row">
+  <div class="govuk-grid-column-two-thirds">
+    {{ asIs(not data.showDesignNotes) }}
+    <h1 class="govuk-heading-m">You need to upload evidence</h1>
+    <p class="govuk-body">You will need to provide one of the following items of evidence of your gross annual income (before anything is taken off, such as tax or pension):</p>
+    <ul class="govuk-list govuk-list--bullet">
+      <li>payslips covering the last 3 months, or</li>
+      <li>a copy of your employment contract, which needs to be signed and dated within the last 6 months</li>
+    </ul>
+    <p class="govuk-body">If you do not have the evidence we’ve asked for, you should try to give us as much as you can. For example, if we’ve asked for 3 payslips and you only have 2, give us what you have.</p>
+    <p class="govuk-body">If you cannot give us any evidence at all, you should provide a cover letter explaining your situation. You will not be able to continue telling us about your change in circumstances if you do not upload the information we need.</p>
+    {{ govukButton({ text: "Continue", href: "/upload-supporting-evidence" }) }}
+    {% call designNote("route back to the current evidence upload (COCD)", not data.showDesignNotes) %}
+      <ul class="govuk-list govuk-list--bullet">
+        <li><strong>V8 (18 December, R3 board) – who sees this page:</strong> part time and irregular hours (after the income page); full time whose job title is not in the country-specific database; full time who failed the income check and confirmed it (or failed again after changing it). <strong>Live service only (not simulated in the prototype, V8.1):</strong> full time who <strong>passed</strong> the income check but were picked for the <strong>10% risk sample</strong> (routing_decision ‘Accept’, risk_sampled TRUE) also see this page. The page is the same for everyone – customers are not told why. Reason saved: {{ data.evidenceReason or "–" }}.</li>
+        <li><strong>Changed in V7.4 (1 December):</strong> reached straight after the income page (Continue runs the income check), or after ‘Yes, this is correct’. After uploading, customers check all their answers once and select ‘Accept and submit’.</li>
+        <li><strong>Changed in V7 (1 December board):</strong> customers reach this page before they submit: after ‘Accept and submit’ on Check your answers, or after ‘Yes, this is correct’ on the interruption page. After uploading they see Check your answers again (recap, with their evidence) and submit from there. Only the income wording on this page changes, to match the new income question.</li>
+        <li>Current service screen. Customers who fail the income check and confirm their answers are routed back to the current COCD evidence upload journey.</li>
+        <li><strong>Changed (27 November board):</strong> customers reach this page after they select ‘Accept and submit’ on check your answers. From V6 (R1 flow) it is shown to customers who work part time or irregular hours, whose job title was not in the list or not in their country’s income data, or who failed the income check (after the one second chance). There is no warning page before it.</li>
+      </ul>
+    {% endcall %}
+  </div>
+</div>
+{% endblock %}

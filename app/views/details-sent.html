@@ -1,0 +1,43 @@
+{% extends "layouts/main.html" %}
+{% from "includes/design-note.html" import designNote, asIs %}
+
+{% block title %}Thanks, you’re done{% endblock %}
+
+{% block content %}
+<div class="govuk-grid-row">
+  <div class="govuk-grid-column-two-thirds">
+    {#- V7.3 (1 December): the same final page on EVERY route, as agreed with the team. Do not change this page. -#}
+    {{ asIs(not data.showDesignNotes) }}
+    {{ govukPanel({ titleText: "Thanks, you’re done" }) }}
+    <h2 class="govuk-heading-m">What happens next?</h2>
+    <p class="govuk-body">Your details have been submitted successfully. You will receive an email confirmation within the next 24 hours.</p>
+    <p class="govuk-body">If we need anything else from you we will be in touch.</p>
+    <p class="govuk-body">We will contact you each year to ask for up-to-date details.</p>
+    <p class="govuk-body">You must tell us straight away if your job, income or the country you live in changes.</p>
+    <p class="govuk-body">We may already have sent you a paper form. If you receive this form please ignore it.</p>
+
+    <h2 class="govuk-heading-m">Help us improve this service</h2>
+    <p class="govuk-body"><a class="govuk-link" href="/feedback">Tell us what you think of this service</a> (takes 1 minute).</p>
+    <p class="govuk-body"><a class="govuk-link" href="/start-again">Start the prototype again</a></p>
+
+    {% call designNote("confirmation page", not data.showDesignNotes) %}
+      <ul class="govuk-list govuk-list--bullet">
+        <li><strong>Fixed in V7.3 (1 December, team decision – keep as it is):</strong> every route ends on this page – the current ‘Thanks, you’re done’ page – including the No Evidence route (which showed ‘Details submitted’ in V4–V7.2). Do not change the wording or layout of this page. Added back at the team’s request: ‘You must tell us straight away if your job, income or the country you live in changes.’ (from the V4–V7.2 No Evidence page).</li>
+        <li><strong>Changed in V7 (1 December board):</strong> on the upload evidence route customers now upload their evidence, check their answers again (recap) and select ‘Accept and submit’ before they see this page. The details, the evidence and the record are submitted together at that point.</li>
+        <li><strong>Changed in V6 (30 November):</strong> the No Evidence panel now says ‘Details submitted’, to match ‘Accept and submit’ on check your answers. ‘Submit’ is used at the final step on every route. The upload evidence route keeps the current ‘Thanks, you’re done’ page, which already says ‘Your details have been submitted’.</li>
+        {% if record %}<li><strong>Capture and save (R1 flow, SLC own database) – what this application saves:</strong> route {{ record.route }}{% if record.evidenceReason %} ({{ record.evidenceReason }}){% endif %}; country {{ record.country }}; type of job {{ record.typeOfJob }}; job title {{ record.jobTitle or "not asked" }}{% if record.isco08 %} (ISCO-08 {{ record.isco08 }}){% endif %}; industry {{ record.industry }}; annual income {{ record.annualIncome }} {{ record.currency }}{% if record.incomeRangeUsed %}; range used {{ record.incomeRangeUsed.currency }} {{ record.incomeRangeUsed.low }} to {{ record.incomeRangeUsed.high }}{% endif %}; second chance shown {{ "yes" if record.secondChanceShown else "no" }}; changes before submitting {{ record.changesBeforeSubmitting }}.</li>{% endif %}
+        <li><strong>Changed in V4 (GDS review, 28 November):</strong> on the No Evidence route the panel said ‘Details sent’ (‘Details submitted’ from V6), which tells customers what happened (GOV.UK confirmation pages). Version 2 had changed it to ‘Thanks, you’re done’. The upload evidence route keeps the current (BAU) ‘Thanks, you’re done’ page on purpose, because it reproduces today’s service. SLC to confirm – see docs/handover/decision-log.md (D-02).</li>
+        <li>The reference number is still not shown – customers already have their Customer Reference Number.</li>
+        <li><strong>Changed (28 November):</strong> removed the ‘You do not need to send anything now…’ inset and the ‘Find out what evidence you may need to prepare’ link for customers who passed the income check. They do not need evidence, so mentioning it adds worry and could prompt unnecessary uploads or calls.</li>
+        <li>Changed in version 2: the number of working days is removed, and a link to the new feedback page is added.</li>
+        <li><strong>Changed (27 November board) – upload evidence route:</strong> customers whose job title was not in the list, or who failed the income check, submit on check your answers, then upload evidence, then see the current (BAU) ‘Thanks, you’re done’ page with the ‘Tell us what you think of this service’ link added. A caseworker reviews the case (board question: trigger OPEX?).</li>
+        <li><strong>Board question – is it worth adding the evidence checklist here, even though they’ve uploaded their evidence?</strong> Suggest no. They have just done what we asked. A checklist here could make them think they still need to send more, leading to duplicate uploads and contact. ‘If we need anything else from you we will be in touch’ covers follow-up.</li>
+        <li>The current BAU wording does not fully follow GOV.UK style (the question mark in ‘What happens next?’, ‘please ignore it’). Kept as it is because it’s the current page.</li>
+        <li><strong>TBD (board):</strong> can customers save their status and come back if they don’t upload evidence straight away? Can the robotic process trigger CLASS to email customers the COCD upload link automatically? The ‘we’ll also email you a link’ line depends on this.</li>
+        <li><strong>Questions on the board:</strong> will this case go to an agent in OPEX to work out the repayment amount and schedule? Next experiment idea: could AI work out the repayment threshold for customers who pass the income check?</li>
+        <li>The confirmation email stays as it is today (subject: ‘Thank you for updating your employment details’).</li>
+      </ul>
+    {% endcall %}
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,43 @@
+{% extends "layouts/main.html" %}
+{% from "includes/design-note.html" import designNote %}
+
+{% block title %}Who do you work for?{% endblock %}
+
+{% block content %}
+<div class="govuk-grid-row">
+  <div class="govuk-grid-column-two-thirds">
+    {% if errorList %}{{ govukErrorSummary({ titleText: "There is a problem", errorList: errorList }) }}{% endif %}
+    <form method="post" novalidate>
+      {% set employerNameHtml %}
+        {{ govukInput({
+          id: "employerName", name: "employerName",
+          label: { text: "Name of the company or organisation" },
+          hint: { text: "If you do not know the full name, enter the name you usually use." },
+          value: data.employerName, autocomplete: "organization",
+          classes: "govuk-!-width-two-thirds",
+          errorMessage: fieldErrors.employerName if fieldErrors
+        }) }}
+      {% endset %}
+      {{ govukRadios({
+        name: "employer",
+        fieldset: { legend: { text: "Who do you work for?", isPageHeading: true, classes: "govuk-fieldset__legend--l" } },
+        hint: { text: "Select one option." },
+        items: [
+          { value: "org", text: "A company or organisation", checked: data.employer == "org", conditional: { html: employerNameHtml } },
+          { value: "private", text: "A private individual", hint: { text: "For example, you work in someone’s home as a nanny, carer, cleaner or driver" }, checked: data.employer == "private" }
+        ],
+        errorMessage: fieldErrors.employer if fieldErrors
+      }) }}
+      {{ govukButton({ text: "Continue" }) }}
+    </form>
+    {% call designNote("who do you work for – new question", not data.showDesignNotes) %}
+      <ul class="govuk-list govuk-list--bullet">
+        <li>New in version 2, from the collaboration board. GOV.UK radios with a conditional reveal: the employer name box only appears when ‘A company or organisation’ is selected.</li>
+        <li>‘A private individual’ has an example so domestic workers recognise themselves. We do not ask for their employer’s name, because a person’s name adds risk without helping the check.</li>
+        <li>The heading is the question, so the board’s ‘Are you employed by:’ line is not needed. GOV.UK guidance avoids question stems that run on into the answers.</li>
+        <li>Why it helps the guardrail: the employer name can be checked against company registers later, and private-individual employment can be flagged for the risk sample.</li>
+      </ul>
+    {% endcall %}
+  </div>
+</div>
+{% endblock %}

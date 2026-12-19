@@ -1,0 +1,37 @@
+{% extends "govuk-prototype-kit/layouts/govuk-branded.njk" %}
+
+{% block header %}
+  {{ govukHeader({
+    homepageUrl: "/",
+    serviceName: serviceName,
+    serviceUrl: "/",
+    navigation: [{ href: "/sign-out", text: "Sign out" }] if data.loggedIn else []
+  }) }}
+{% endblock %}
+
+{% block beforeContent %}
+  {{ govukPhaseBanner({
+    tag: { text: "Beta" },
+    html: 'This is a new service. Help us improve it and <a class="govuk-link" href="/not-in-prototype">give your feedback</a>.'
+  }) }}
+  <p class="govuk-body-s app-language">English <span aria-hidden="true">|</span> <a class="govuk-link" href="/not-in-prototype" hreflang="cy" lang="cy">Cymraeg</a></p>
+  {% if backLink %}
+    {{ govukBackLink({ href: backLink, text: "Back" }) }}
+  {% endif %}
+{% endblock %}
+
+{% block pageTitle %}
+  {{ "Error: " if errorList }}{% block title %}{% endblock %} – {{ serviceName }} – GOV.UK
+{% endblock %}
+
+{% block footer %}
+  {{ govukFooter({
+    meta: {
+      html: 'Built by the Student Loans Company. <strong>Prototype for research</strong> – nothing you enter is saved or sent. <a class="govuk-footer__link" href="/design-notes/' + ('on' if not data.showDesignNotes else 'off') + '">' + ('Show' if not data.showDesignNotes else 'Hide') + ' design notes</a> · <a class="govuk-footer__link" href="/start-again">Start again</a>',
+      items: [
+        { href: "/not-in-prototype", text: "Cookies" }, { href: "/not-in-prototype", text: "e-Privacy" }, { href: "/not-in-prototype", text: "Terms of Use" },
+        { href: "/not-in-prototype", text: "Security" }, { href: "/not-in-prototype", text: "Accessibility" }, { href: "/not-in-prototype", text: "Feedback" }
+      ]
+    }
+  }) }}
+{% endblock %}

@@ -1,0 +1,35 @@
+{% extends "layouts/main.html" %}
+{% from "includes/design-note.html" import designNote %}
+
+{% block title %}When will you start this job?{% endblock %}
+
+{% block content %}
+<div class="govuk-grid-row">
+  <div class="govuk-grid-column-two-thirds">
+    {% if errorList %}{{ govukErrorSummary({ titleText: "There is a problem", errorList: errorList }) }}{% endif %}
+    <form method="post" novalidate>
+      {% set startError = (fieldErrors.startDay or fieldErrors.startMonth or fieldErrors.startYear) if fieldErrors %}
+      {{ govukDateInput({
+        id: "startDay",
+        fieldset: { legend: { text: "When will you start this job?", isPageHeading: true, classes: "govuk-fieldset__legend--l" } },
+        hint: { text: "For example, 1 3 2027" },
+        errorMessage: startError,
+        items: [
+          { id: "startDay", name: "startDay", label: "Day", classes: "govuk-input--width-2" + (" govuk-input--error" if (errorFields and "startDay" in errorFields) else ""), value: data.startDay },
+          { id: "startMonth", name: "startMonth", label: "Month", classes: "govuk-input--width-2" + (" govuk-input--error" if (errorFields and "startMonth" in errorFields) else ""), value: data.startMonth },
+          { id: "startYear", name: "startYear", label: "Year", classes: "govuk-input--width-4" + (" govuk-input--error" if (errorFields and "startYear" in errorFields) else ""), value: data.startYear }
+        ]
+      }) }}
+      {{ govukButton({ text: "Continue" }) }}
+    </form>
+    {% call designNote("start date – new question", not data.showDesignNotes) %}
+      <ul class="govuk-list govuk-list--bullet">
+        <li>Only shown to customers who have not started the job yet. GOV.UK date input pattern.</li>
+        <li>The date must be today or in the future. If the customer has already started, the error asks them to go back and answer ‘Yes’.</li>
+        <li>On the next page the income question asks what they expect to be paid in a year.</li>
+        <li>To confirm with SLC: is there a limit on how far ahead the start date can be? The prototype accepts up to 12 months ahead.</li>
+      </ul>
+    {% endcall %}
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,31 @@
+{% extends "layouts/main.html" %}
+{% from "includes/design-note.html" import designNote, asIs %}
+{% block title %}What is your employment status?{% endblock %}
+{% block content %}
+<div class="govuk-grid-row">
+  <div class="govuk-grid-column-two-thirds">
+    {% if errorList %}{{ govukErrorSummary({ titleText: "There is a problem", errorList: errorList }) }}{% endif %}
+    {{ asIs(not data.showDesignNotes) }}
+    <form method="post" novalidate>
+      {{ govukRadios({
+        name: "employmentStatus",
+        fieldset: { legend: { text: "What is your employment status?", isPageHeading: true, classes: "govuk-fieldset__legend--m" } },
+        items: items,
+        errorMessage: fieldErrors.employmentStatus if fieldErrors
+      }) }}
+      {{ govukButton({ text: "Continue" }) }}
+    </form>
+    {% call designNote("routing to the experiment", not data.showDesignNotes) %}
+      <ul class="govuk-list govuk-list--bullet">
+        <li><strong>Changed in V3:</strong> ‘Employed (including all types of parental leave)’ is simplified to ‘Employed (including parental leave)’. ‘Parental leave’ already covers maternity, paternity, adoption and shared parental leave, so ‘all types of’ adds words without adding meaning.</li>
+        <li>First split: <strong>employed</strong> customers who live overseas go on to log in. Not working and self-employed customers stay in the current journey. Type of work is the next split, after the country question.</li>
+        <li><strong>Changed in V3 (orange sticky):</strong> the ‘Employed and self-employed / freelance’ option is removed. The page has the same 3 options as the current service.</li>
+        <li><strong>Open question:</strong> customers who are employed and also do some freelance work now choose either ‘Employed’ or ‘Self-employed / Freelance’. If they choose ‘Employed’, they may reach the experiment. Worth checking in research whether this group picks consistently.</li>
+        <li>Changed in version 1: the option now reads ‘Self-employed / Freelance’ so freelancers recognise themselves. It also covers contractors who work through their own company.</li>
+        <li>The split is invisible: every customer sees the same screens up to ‘When did you leave the UK?’, so nobody knows they are in an experiment.</li>
+        <li>Self-employed and freelance customers are left out for now because their income can only be checked reliably against a tax return.</li>
+      </ul>
+    {% endcall %}
+  </div>
+</div>
+{% endblock %}

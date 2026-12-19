@@ -1,0 +1,21 @@
+{% extends "layouts/main.html" %}
+{% from "includes/design-note.html" import designNote, asIs %}
+{% block title %}Do you live in the UK?{% endblock %}
+{% block content %}
+<div class="govuk-grid-row">
+  <div class="govuk-grid-column-two-thirds">
+    {% if errorList %}{{ govukErrorSummary({ titleText: "There is a problem", errorList: errorList }) }}{% endif %}
+    {{ asIs(not data.showDesignNotes) }}
+    <form method="post" novalidate>
+      {{ govukRadios({
+        name: "liveInUk",
+        fieldset: { legend: { text: "Do you live in the UK?", isPageHeading: true, classes: "govuk-fieldset__legend--m" } },
+        hint: { text: "If you are currently living overseas and it’s for a period of less than 3 months please select ‘Yes’ to living in the UK. If you live in the UK but work for an employer outside the UK tax system please select ‘No’." },
+        items: items,
+        errorMessage: fieldErrors.liveInUk if fieldErrors
+      }) }}
+      {{ govukButton({ text: "Continue" }) }}
+    </form>
+  </div>
+</div>
+{% endblock %}

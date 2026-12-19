@@ -1,0 +1,34 @@
+{% extends "layouts/main.html" %}
+{% from "includes/design-note.html" import designNote, asIs %}
+{% block title %}Update your employment details{% endblock %}
+{# The start page heading is the service name, so it is not repeated in the title #}
+{% block pageTitle %}Update your employment details – GOV.UK{% endblock %}
+{% block content %}
+<div class="govuk-grid-row">
+  <div class="govuk-grid-column-two-thirds">
+    {{ asIs(not data.showDesignNotes) }}
+    <span class="govuk-caption-l">Manage your student loan balance</span>
+    <h1 class="govuk-heading-l">Update your employment details</h1>
+    <p class="govuk-body">You need to update your details if you:</p>
+    <ul class="govuk-list govuk-list--bullet">
+      <li>get a letter or email from us asking you to update your employment details</li>
+      <li>will be leaving the UK in the next 8 weeks, and will be gone for more than 3 months</li>
+      <li>have already left the UK and will be gone for more than 3 months</li>
+    </ul>
+    <p class="govuk-body">Update your details even if you are not currently working. We use them to work out if you should be repaying your loan.</p>
+    {{ govukWarningText({ text: "You might be charged a higher interest rate if you do not update your details.", iconFallbackText: "Warning" }) }}
+    <p class="govuk-body"><a class="govuk-link" href="/live-in-uk">Update your employment details</a></p>
+
+    {% call designNote("how to use this prototype", not data.showDesignNotes) %}
+      <ul class="govuk-list govuk-list--bullet">
+        <li>Screens tagged ‘Current service screen (as-is)’ copy today’s journey. The new No Evidence screens start after ‘When did you leave the UK?’.</li>
+        <li><strong>Filter questions:</strong> do you live in the UK and employment status come before login. Type of work (full time, part time and so on) is asked after ‘Which country do you live in?’, following the order on the collaboration board.</li>
+        <li>Only customers who live overseas, are <strong>employed</strong> (and not also self-employed) and work in <strong>one full time job</strong> are routed to the new journey. Everyone else continues in the current journey. Customers are not told which journey they are on.</li>
+        <li>Login accepts any email or reference number and password.</li>
+        <li>To see the failed income check route, enter: Australia, No (one job), Full time, Software developer, IT, software and telecoms, any employer, Yes (started), Australian dollars, 6500.</li>
+        <li><strong>V4:</strong> design notes and as-is tags are hidden by default, so the prototype is ready for research. Use ‘Show design notes’ in the footer (or go to /design-notes/on) to see them.</li>
+      </ul>
+    {% endcall %}
+  </div>
+</div>
+{% endblock %}

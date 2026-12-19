@@ -1,0 +1,8 @@
+{
+  "serviceName": "Update your employment details",
+  "plugins": {
+    "govuk-frontend": {
+      "rebrand": true
+    }
+  }
+}

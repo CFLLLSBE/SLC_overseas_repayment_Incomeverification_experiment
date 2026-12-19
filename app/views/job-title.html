@@ -1,0 +1,53 @@
+{% extends "layouts/main.html" %}
+{% from "includes/design-note.html" import designNote %}
+
+{% block title %}What is your job title?{% endblock %}
+
+{% block content %}
+<div class="govuk-grid-row">
+  <div class="govuk-grid-column-two-thirds">
+    {% if errorList %}{{ govukErrorSummary({ titleText: "There is a problem", errorList: errorList }) }}{% endif %}
+
+    <form method="post" novalidate>
+      {{ govukInput({
+        id: "jobTitle",
+        name: "jobTitle",
+        label: { text: "What is your job title?", isPageHeading: true, classes: "govuk-label--l" },
+        hint: { text: "Select the box to see the list, or start typing to find your job title. If you cannot find it in the list, type your job title in the box." },
+        value: data.jobTitle,
+        classes: "govuk-!-width-two-thirds",
+        autocomplete: "off",
+        spellcheck: false,
+        errorMessage: fieldErrors.jobTitle if fieldErrors,
+        attributes: {
+          "data-autocomplete": "true",
+          "data-free-text": "true",
+          "data-dropdown": "true",
+          "data-min-length": "0",
+          "data-max-results": "300",
+          "data-no-results": "‘{query}’ is not in the list. Select Continue to use the job title you’ve typed.",
+          "data-suggestions": jobSuggestions
+        }
+      }) }}
+
+      {{ govukButton({ text: "Continue" }) }}
+    </form>
+
+    {% call designNote("job title – dropdown list, or type your own", not data.showDesignNotes) %}
+      <ul class="govuk-list govuk-list--bullet">
+        <li><strong>Changed in V8 (18 December, R3 board):</strong> now asked <strong>after</strong> ‘Which industry does your employer work in?’, for every type of job. Full time: the title is matched against the country-specific database – in it: income verification route; not in it: upload evidence route (routing_decision ‘Evidence’). Part time and irregular hours: saved with its ISCO-08 code; no income check.</li>
+        <li><strong>Changed in V7.1 (1 December):</strong> asked again for <strong>part time and irregular hours</strong> as well as full time, so the job title is captured for everyone (V6 skipped it for them). For part time and irregular hours it is saved with its ISCO-08 code but not used for an income check – they stay on the upload evidence route (R-05).</li>
+        <li><strong>Changed (27 November, orange sticky):</strong> ‘Drop down + indication of type the title if you can’t find in the box’. Selecting the box opens the full list with a dropdown arrow (like the GOV.UK accessible autocomplete with ‘showAllValues’). Typing filters the list. The hint tells customers to type their job title if it is not in the list, and the list says so too when nothing matches.</li>
+        <li>Why one box and not a dropdown plus a separate ‘other’ text box: a plain dropdown of hundreds of job titles is hard to use, especially on a phone, and a second box adds another question. GOV.UK recommends the accessible autocomplete for long lists.</li>
+        <li><strong>Routing (‘Match with job title in database?’):</strong> a job title chosen from the list keeps the customer on the No Evidence route. A job title typed in that is not in the list sends them to the upload evidence route: they still answer ‘Who do you work for?’ (added back 28 November), there is no income check, and they upload evidence after check your answers. Customers are not told.</li>
+        <li>Production list: the board names an external job title and income band database (ILOSTAT, ISCO-08). The prototype uses an illustrative list of 75 titles.</li>
+        <li><strong>New in V5 (29 November): ISCO-08 codes.</strong> Each title in the list now carries its ISCO-08 unit group (4-digit code) and major group, stored with the answer – for example Nurse → 2221 Nursing professionals (major group 2, Professionals). Customers never see the code. 16 broad or ambiguous titles (for example ‘Engineer’, ‘Consultant’, ‘Project manager’) have a best-match code marked ‘to confirm’. Full table: docs/handover/job-title-isco-08-mapping.md.</li>
+        <li><strong>Live build:</strong> take job titles and their alternative names from ESCO (the European Commission’s occupation list, which links each title to an ISCO-08 code), so customers search everyday job titles, not ISCO group names. Check what level of detail ILOSTAT earnings data has for the 5 experiment countries before relying on 4-digit codes for the income check – often it is only by major group. See decision D-12 and question Q-08.</li>
+        <li><strong>V6 orange stickies (R1 flow) – all met on this page:</strong> ‘type + drop down’ (suggestions appear as people type, or select the box to see the full list); ‘give me free text option if nothing matched’ (the typed title is accepted); ‘type the title if you can’t find it in the box’ (hint and no-match message); ‘based on international standard for the drop down list’ (each title carries an ISCO-08 code).</li>
+        <li><strong>V6 – ‘Map the job title and the data source (table) job title, salary’:</strong> each title in the list maps to a row in the country income data set (country, job title, ISCO-08 code, annual low and high, currency). See app/data/country-income.json and docs/handover/country-income-dataset-illustrative.csv. A title that is in the list but has no row for the customer’s country goes to the upload evidence route (the income cannot be checked).</li>
+        <li><strong>Board question:</strong> find out the job title and income structure in the database.</li>
+      </ul>
+    {% endcall %}
+  </div>
+</div>
+{% endblock %}

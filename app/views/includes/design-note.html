@@ -1,0 +1,20 @@
+{#
+  Prototype-only helpers for the project team. Not part of the service.
+  Hidden by default so the prototype is safe to use in research.
+  The team can show them with "Show design notes" in the footer (or /design-notes/on).
+#}
+{% macro designNote(title, hidden) %}
+  {% if not hidden %}
+  <details class="app-design-note">
+    <summary class="app-design-note__summary">Design note: {{ title }}</summary>
+    <div class="app-design-note__body">
+      {{ caller() }}
+      <p class="govuk-body-s govuk-!-margin-bottom-0">Design notes are for the project team and are not part of the service.</p>
+    </div>
+  </details>
+  {% endif %}
+{% endmacro %}
+
+{% macro asIs(hidden) %}
+  {% if not hidden %}<strong class="govuk-tag govuk-tag--purple govuk-!-margin-bottom-4">Current service screen (as-is)</strong>{% endif %}
+{% endmacro %}

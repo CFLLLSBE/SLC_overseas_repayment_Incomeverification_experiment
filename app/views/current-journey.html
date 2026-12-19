@@ -1,0 +1,20 @@
+{% extends "layouts/main.html" %}
+{% from "includes/design-note.html" import designNote %}
+{% block title %}End of the prototype{% endblock %}
+{% block content %}
+<div class="govuk-grid-row">
+  <div class="govuk-grid-column-two-thirds">
+    <h1 class="govuk-heading-l">End of the prototype</h1>
+    <p class="govuk-body">This is the end of the prototype.</p>
+    <p class="govuk-body">In the live service, the customer is routed back to the current (BAU) journey to update their employment details.</p>
+    {% call designNote("end of the prototype – excluded from the experiment", not data.showDesignNotes) %}
+      <ul class="govuk-list govuk-list--bullet">
+        <li><strong>Why this customer ended here:</strong> they {{ why }}. <a class="govuk-link" href="{{ changeUrl }}">Change the answer</a> to see the new journey.</li>
+        <li><strong>Who is routed back to BAU:</strong> customers who live in the UK, are not employed (self-employed, freelance or not working), live outside Australia, Canada, Germany, the United Arab Emirates or the United States, or have more than one job. In the live service, full-time customers randomised to Control (50%) also go to BAU – the prototype does not simulate this.</li>
+        <li><strong>Tags saved for this case:</strong> experiment_condition = {{ tags.experiment_condition or "null (before login – not tagged)" }}; routing_decision = null; risk_sampled = null.</li>
+        <li><strong>Changed in V8.1 (18 December):</strong> the page says the same thing with design notes on or off, so developers can see where the experiment hands back to BAU. Customers in the live service never see this page.</li>
+      </ul>
+    {% endcall %}
+  </div>
+</div>
+{% endblock %}

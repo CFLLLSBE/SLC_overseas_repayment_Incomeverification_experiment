@@ -1,0 +1,45 @@
+{% extends "layouts/main.html" %}
+{% from "includes/design-note.html" import designNote %}
+
+{% block title %}Is your gross annual income correct?{% endblock %}
+
+{% block content %}
+<div class="govuk-grid-row">
+  <div class="govuk-grid-column-two-thirds">
+    {#- GOV.UK interruption panel (Panel component, interruption variant, GOV.UK Frontend v6.4.0 and later).
+        The kit in this prototype uses GOV.UK Frontend v5, so the same HTML and class names are written out here,
+        with fallback styles in application.scss. With Frontend 6.4+ use:
+        govukPanel({ classes: "govuk-panel--interruption", titleText: "Is your gross annual income correct?", actions: { items: [...] } }) -#}
+    <div class="govuk-panel govuk-panel--interruption">
+      <h1 class="govuk-panel__title">Is your gross annual income correct?</h1>
+      <div class="govuk-panel__body">
+        <p class="govuk-body">You’ve told us your gross annual income is <strong>{{ amountText }}</strong> a year.</p>
+      </div>
+      <div class="govuk-panel__actions">
+        <form method="post" novalidate>
+          <div class="govuk-button-group">
+            {{ govukButton({ text: "Yes, this is correct", classes: "govuk-button--inverse", preventDoubleClick: true }) }}
+            <a class="govuk-link govuk-link--inverse" href="{{ changeHref }}">No, change my income</a>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    {% call designNote("interruption page – one second chance", not data.showDesignNotes) %}
+      <ul class="govuk-list govuk-list--bullet">
+        <li><strong>Changed in V8 (18 December, R3 board):</strong> <strong>full time only</strong>, after a first failed income check. Part time and irregular hours no longer see this page (V7.2 removed) – they go straight to ‘You need to upload evidence’. Yes, this is correct → routing_decision ‘Evidence’ → upload evidence. No, change my income → currency → income → check again (one chance). Board question still open: ‘One chance to correct from warning – then routed to evidence?’</li>
+        <li><strong>Changed in V7.5 (1 December):</strong> <strong>No, change my income</strong> → ‘Which currency are you paid in?’ first, then ‘What is your gross annual income?’, because the mistake may be the currency. If the currency changes, the amount is cleared so it is entered in the new currency. Continue on the income page runs the check again.</li>
+        <li><strong>Changed in V7.4 (1 December):</strong> shown straight after the income page. The income check runs when the customer selects Continue on ‘What is your gross annual income?’, behind ‘Checking your answers’. <strong>Yes, this is correct</strong> → You need to upload evidence → upload → Check your answers → Accept and submit → Thanks, you’re done. <strong>No, change my income</strong> → income page → Continue → check again (pass: Check your answers; fail: You need to upload evidence, not shown again). Back → income page. Wording changed to ‘You’ve told us your gross annual income is …’.</li>
+        <li><strong>New in V7 (1 December board):</strong> GOV.UK Interruption page pattern. Replaces V5–V6 ‘Check your annual income’. Kept simple at the team’s request: the question, a recap of the amount and currency entered, then Yes or No. No form fields in the panel (GOV.UK guidance).</li>
+        <li><strong>Changed in V7.2 (1 December):</strong> also shown once to <strong>part time and irregular hours</strong> customers after ‘Accept and submit’, so they confirm their income before uploading evidence. They have no income check. Yes → upload evidence. No → change income → Check your answers → ‘Accept and submit’ → upload evidence (not shown again).</li>
+        <li>Full time: only shown to customers whose income check fails the <strong>first</strong> time they select ‘Accept and submit’. Nothing has been submitted yet and there is no reference number.</li>
+        <li><strong>No warning:</strong> the page does not say the income check failed, gives no range and does not mention evidence.</li>
+        <li><strong>Yes, this is correct</strong> → ‘You need to upload evidence’ → upload → Check your answers (recap, with the evidence) → ‘Accept and submit’ → ‘Thanks, you’re done’.</li>
+        <li><strong>No, change my income</strong> → the income page → Check your answers → ‘Accept and submit’ → income check again. Pass: No Evidence route (Details submitted). Fail: straight to ‘You need to upload evidence’, with no second interruption.</li>
+        <li>Back → Check your answers. One second chance per application.</li>
+        <li><strong>Build note:</strong> the GOV.UK interruption panel needs GOV.UK Frontend v6.4.0 or later. This kit is on Frontend v5, so the HTML is written out with the official class names and fallback styles. In the live build, use the Panel macro with <code>classes: "govuk-panel--interruption"</code>.</li>
+      </ul>
+    {% endcall %}
+  </div>
+</div>
+{% endblock %}

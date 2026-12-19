@@ -1,0 +1,29 @@
+{% extends "layouts/main.html" %}
+{% from "includes/design-note.html" import designNote, asIs %}
+{% block title %}To update your employment details{% endblock %}
+{% block content %}
+<div class="govuk-grid-row">
+  <div class="govuk-grid-column-two-thirds">
+    {{ asIs(not data.showDesignNotes) }}
+    <h1 class="govuk-heading-m">To update your employment details</h1>
+    <p class="govuk-body">We’ll ask you for:</p>
+    <ul class="govuk-list govuk-list--bullet">
+      <li>the country you currently live in</li>
+      <li>the currency you are paid in</li>
+      <li>your income before tax and deductions (gross income)</li>
+    </ul>
+    <p class="govuk-body">Depending on your circumstances, you may also need to provide evidence of your income.</p>
+    <h2 class="govuk-heading-m">Before you start</h2>
+    <p class="govuk-body">Have this information ready before you begin.</p>
+    <p class="govuk-body">You will not be able to save your progress and return to it later.</p>
+    {{ govukButton({ text: "Start now", href: "/login", isStartButton: true }) }}
+    <p class="govuk-body"><a class="govuk-link" href="/cant-get-information">I can’t get this information</a></p>
+
+    {% call designNote("intro screen", not data.showDesignNotes) %}
+      <ul class="govuk-list govuk-list--bullet">
+        <li>Version 1 uses the current service screen here. The ‘Tell us about your work and income while you live overseas’ intro from version 0 has been removed, so experiment customers see exactly what everyone else sees.</li>
+      </ul>
+    {% endcall %}
+  </div>
+</div>
+{% endblock %}

@@ -1,4 +1,4 @@
-# SLC overseas repayment – income verification experiment (No Evidence) – V7
+# SLC overseas repayment – income verification experiment (No Evidence) – V8.2
 
 Service name shown to customers: **Update your employment details**.
 
@@ -12,25 +12,35 @@ Repository: <https://github.com/CFLLLSBE/SLC_overseas_repayment_Incomeverificati
 
 | Read | For |
 |---|---|
+| [docs/ba-pathways-and-bau-comparison.md](docs/ba-pathways-and-bau-comparison.md) | **Business analysis note**: every pathway in detail, rules, tags, and differences from the current (BAU) service |
 | [docs/experiment-brief/](docs/experiment-brief/README.md) | **The experiment brief**: 1) flow logic and scenarios, 2) screen design and rationale, 3) as-is vs new, 4) components and patterns, 5) verification logic and rules engine, 6) cohort and countries |
 | [docs/handover/](docs/handover/README.md) | DevOps build pack: build notes, fields and validation, routing rules, decision log, ISCO-08 mapping, illustrative income data, accessibility plan, privacy questions |
 | `app/` | **Source of truth** – templates (`app/views`), routing (`app/routes.js`), journey logic (`app/lib/declaration.js`), validation (`app/lib/validate.js`), data (`app/lib/data.js`, `app/data/country-income.json`) |
 | `docs/single-file-preview.html`, `docs/device-preview.html` | Click-through previews with no install – for sharing only, do not build from them |
 
-## The flow in one picture
+> **V8.1 – prototype only:** the prototype does **not** simulate the 50/50 full-time randomisation or the 10% risk sample, so every path gives the same result each time and can be cross-checked. Every full-time customer goes to the experiment (Intervention) and every pass goes to No Evidence (risk_sampled FALSE). **Both must still be built in the live service** (R-12, R-13). Customers excluded from the experiment end on **“End of the prototype”**, which says they would be routed back to the current (BAU) journey.
+
+## The flow in one picture (live service design, R3 board)
 
 ```text
-As-is screens ─► Country (5 experiment countries) ─► One job? ─► Type of job ─► Job title ─► Industry
-─► Who do you work for? ─► Started? (start date) ─► Currency ─► Gross annual income ─ Continue ─► Checking your answers
-   ├─ pass ─► Check your answers ─► Accept and submit ─► Thanks, you’re done
-   ├─ first fail ─► Is your gross annual income correct?
-   │     ├─ Yes ─► upload evidence ─► Check your answers (with evidence) ─► Accept and submit ─► Thanks, you’re done
-   │     └─ No  ─► currency ─► income ─► check again (pass: No Evidence; fail: upload evidence)
-   ├─ part time / irregular hours ─► Is your gross annual income correct? (once) ─► upload evidence route
-   └─ title not in list / no country data ─► upload evidence route
+As-is screens (Live in UK? → employment status → Start now → Login → … → When did you leave the UK?)
+─► Country (AU, CA, DE, UAE, US; others → BAU) ─► One job? (No; Yes → BAU) ─► Type of job
+   ├─ Full time ── 50% Control ─► BAU
+   │            └─ 50% Intervention ─► Employer’s industry ─► Job title ─► Who do you work for? ─► Started? ─► Currency ─► Gross annual income
+   │                 ─► Checking your answers
+   │                    ├─ pass (90%) ─► Check your answers ─► Accept and submit ─► Thanks, you’re done
+   │                    ├─ pass, 10% risk sample ─► upload evidence route
+   │                    ├─ fail ─► Is your gross annual income correct? ─ Yes ─► upload evidence route
+   │                    │                                           └─ No ─► currency ─► income ─► check again
+   │                    └─ title not in country database ─► upload evidence route
+   └─ Part time / irregular hours ─► same new questions ─► upload evidence route (no check, no interruption)
+
+Upload evidence route: You need to upload evidence ─► Upload ─► Check your answers (with evidence) ─► Accept and submit ─► Thanks, you’re done
 ```
 
-Every route ends on the same, fixed **“Thanks, you’re done”** page.
+Every route ends on the same, fixed **“Thanks, you’re done”** page. Every case is tagged `experiment_condition`, `routing_decision` and `risk_sampled`.
+
+**In the prototype (V8.1):** the “50% Control” and “10% risk sample” branches are live-service rules only – they are not simulated. Anyone routed to BAU (UK, not employed, country outside the five, more than one job) sees “End of the prototype – in the live service, the customer is routed back to the current (BAU) journey”.
 
 ## Run it locally
 
@@ -43,9 +53,9 @@ npm run dev
 
 Then open <http://localhost:3000>. Login accepts anything.
 
-To see the failed income check and the second chance, enter: **Australia → No (one job) → Full time → Software developer → IT, software and telecoms → any employer → Yes (started) → Australian dollars → 6500 → Continue**. You’ll see the interruption page ‘Is your gross annual income correct?’. Choose ‘Yes, this is correct’ for the upload evidence route (upload a file, then check your answers again and select ‘Accept and submit’), or ‘No, change my income’, keep or change the currency, and enter 150000 for the No Evidence route (both end on ‘Thanks, you’re done’).
+To see the failed income check and the second chance, enter: **Australia → No (one job) → Full time → IT, software and telecoms → Software developer → any employer → Yes (started) → Australian dollars → 6500 → Continue**. You’ll see the interruption page ‘Is your gross annual income correct?’. Choose ‘Yes, this is correct’ for the upload evidence route (upload a file, then check your answers again and select ‘Accept and submit’), or ‘No, change my income’, keep or change the currency, and enter 150000 for the No Evidence route (both end on ‘Thanks, you’re done’).
 
-Choose **Part time** or **Irregular hours** to see the upload evidence route (job title asked, no income check, income confirmed once on ‘Is your gross annual income correct?’). Choose **United Arab Emirates → Full time → Au pair** to see a job title that has no income data for that country (upload evidence route).
+Choose **Part time** or **Irregular hours** to see the upload evidence route (new questions, then upload evidence – no income check, no interruption). Choose **United Arab Emirates → Full time → any industry → Au pair** to see a job title that has no income data for that country (upload evidence route).
 
 A single-file **preview** that opens in any browser with no installation is in [`docs/single-file-preview.html`](docs/single-file-preview.html) – useful for sharing with people who don't use GitHub. It recreates GOV.UK styles by hand and uses a simpler type-ahead, so it is not the source of truth. [`docs/device-preview.html`](docs/device-preview.html) shows it side by side on a phone and a desktop.
 
@@ -76,9 +86,9 @@ app/
 tests/                      Unit tests for the journey logic (npm test)
 docs/
   BRIEF.md                  Original design brief
-  experiment-brief/         V7 experiment brief (flow, screens and rationale, as-is vs new, components, rules engine, cohort)
+  experiment-brief/         V8 experiment brief (flow, screens and rationale, as-is vs new, components, rules engine, cohort)
   handover/                 DevOps handover pack
-  single-file-preview.html  Shareable single-file preview of V7 (not the source of truth)
+  single-file-preview.html  Shareable single-file preview of V8 (not the source of truth)
   device-preview.html       The single-file version on a phone and a desktop, side by side
   version-0/                Version 0 – the original prototype, for reference
 ```
@@ -91,7 +101,7 @@ The income check is `plausibility()` in `app/lib/declaration.js` (country specif
 npm test
 ```
 
-64 unit, template and route tests. The route tests use a small stand-in for the kit router, so they run without installing the kit: `node --test tests/*.test.js`.
+71 unit, template and route tests. The route tests use a small stand-in for the kit router, so they run without installing the kit: `node --test tests/*.test.js`.
 
 ## Publishing
 

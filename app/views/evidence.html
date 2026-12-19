@@ -1,0 +1,25 @@
+{% extends "layouts/main.html" %}
+{% from "includes/design-note.html" import designNote %}
+
+{% block title %}Evidence you may be asked for{% endblock %}
+
+{% block content %}
+<div class="govuk-grid-row">
+  <div class="govuk-grid-column-two-thirds">
+    <h1 class="govuk-heading-l">Evidence you may be asked for</h1>
+    <p class="govuk-body">You do not need to send anything now. If we need evidence, we’ll contact you and tell you exactly what to send and how.</p>
+    <p class="govuk-body">To be ready, keep these documents:</p>
+    <ul class="govuk-list govuk-list--bullet">
+      <li>your payslips for the last 3 months, or for the last 12 months if your hours or pay change</li>
+      <li>your employment contract, or a letter from your employer confirming your pay, bonuses and allowances</li>
+      <li>your tax return or end-of-year tax statement from the country where you work, if you have one</li>
+      <li>bank statements showing your pay going into your account</li>
+    </ul>
+    <p class="govuk-body">Your documents should show your name, your employer’s name and the amounts you were paid before anything was taken off, such as tax.</p>
+    <p class="govuk-body"><a class="govuk-link" href="{{ backLink }}">Go back</a></p>
+    {% call designNote("evidence guidance", not data.showDesignNotes) %}
+      <p class="govuk-body-s">Prototype content. The documents listed need to be confirmed against SLC’s evidence policy, including what happens with documents that are not in English or Welsh.</p>
+    {% endcall %}
+  </div>
+</div>
+{% endblock %}

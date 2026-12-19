@@ -1,0 +1,20 @@
+{% extends "layouts/main.html" %}
+
+{% block head %}
+  {{ super() }}
+  <meta http-equiv="refresh" content="2;url={{ nextUrl }}">
+{% endblock %}
+
+{% block title %}Checking your answers{% endblock %}
+
+{% block content %}
+<div class="govuk-grid-row">
+  <div class="govuk-grid-column-two-thirds">
+    <div class="app-loading" role="status">
+      <span class="app-spinner" aria-hidden="true"></span>
+      <h1 class="govuk-heading-m govuk-!-margin-bottom-0">Checking your answers…</h1>
+    </div>
+    <p class="govuk-body"><a class="govuk-link" href="{{ nextUrl }}">Continue if this page does not move on</a></p>
+  </div>
+</div>
+{% endblock %}

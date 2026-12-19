@@ -1,0 +1,32 @@
+{% extends "layouts/main.html" %}
+{% from "includes/design-note.html" import designNote %}
+
+{% block title %}What type of job do you have?{% endblock %}
+
+{% block content %}
+<div class="govuk-grid-row">
+  <div class="govuk-grid-column-two-thirds">
+    {% if errorList %}{{ govukErrorSummary({ titleText: "There is a problem", errorList: errorList }) }}{% endif %}
+    <form method="post" novalidate>
+      {{ govukRadios({
+        name: "workType",
+        fieldset: { legend: { text: "What type of job do you have?", isPageHeading: true, classes: "govuk-fieldset__legend--l" } },
+        items: items,
+        errorMessage: fieldErrors.workType if fieldErrors
+      }) }}
+      {{ govukButton({ text: "Continue" }) }}
+    </form>
+    {% call designNote("type of job – routing question", not data.showDesignNotes) %}
+      <ul class="govuk-list govuk-list--bullet">
+        <li><strong>Changed in V8.1 (18 December):</strong> in the live service, <strong>full time</strong> is randomised here: 50% Control (current BAU journey, experiment_condition ‘Control’) and 50% Intervention. <strong>The prototype does not simulate this</strong>, so every path can be cross-checked: every full-time customer goes on to ‘Which industry does your employer work in?’ → job title → income verification. <strong>Part time</strong> and <strong>Irregular hours</strong> are always Intervention: the same new questions, then the upload evidence route (routing_decision ‘Evidence’) so their data is captured. No income check and no interruption page for them. Customers are never told which group they are in.</li>
+        <li><strong>Changed (27 November board):</strong> replaces ‘Are you working full time, part time, or doing irregular or occasional work?’. Only customers with one job see it, so it only asks about hours.</li>
+        <li><strong>Changed in V7.1 (1 December):</strong> every type of job now goes to ‘What is your job title?’, so the job title and its ISCO-08 code are captured for everyone. Part time and irregular hours are still on the upload evidence route, with no income check (R-05).</li>
+        <li><strong>Changed in V6 (R1 flow, 30 November):</strong> <strong>Full time</strong> → ‘What is your job title?’ and the income check (No Evidence route if it passes). <strong>Part time</strong> or <strong>irregular hours</strong> → the experiment’s upload evidence route: no job title question and no income check. They answer industry, who they work for, start date, currency and income, check their answers, submit, then upload evidence. Their answers are saved for learning. Before V6 they went to the current journey. Customers are not told.</li>
+        <li>Short labels with the definition in the hint under each option. The heading does not list the options (GOV.UK question pages).</li>
+        <li>‘Irregular hours’ replaces ‘Irregular or occasional work’. The hint lists the names people recognise: casual, zero-hours, seasonal or agency.</li>
+        <li>Parental leave is covered on ‘What is your employment status?’ (‘including parental leave’), so it is not an option here.</li>
+      </ul>
+    {% endcall %}
+  </div>
+</div>
+{% endblock %}

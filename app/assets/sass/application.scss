@@ -1,0 +1,95 @@
+//
+// Prototype styles. GOV.UK Frontend styles are already loaded by the kit.
+// Plain values are used so this file compiles without extra imports.
+//
+
+// ---------- Autocomplete ----------
+// V4: styles come from the GOV.UK accessible-autocomplete package, loaded by the kit.
+// Only the width is set here, to match the GOV.UK width classes used on the select.
+.autocomplete__wrapper {
+  max-width: 30em;
+}
+
+// ---------- Prototype-only design notes ----------
+.app-design-note {
+  margin-top: 40px;
+  padding: 12px 15px;
+  border: 2px dashed #8f5fc7;
+  background: #f7f2fc;
+  font-family: "GDS Transport", arial, sans-serif;
+  font-size: 16px;
+  line-height: 1.4;
+}
+
+.app-design-note__summary {
+  color: #4c2c92;
+  font-weight: 700;
+  cursor: pointer;
+
+  &:focus {
+    outline: 3px solid transparent;
+    color: #0b0c0c;
+    background-color: #ffdd00;
+    box-shadow: 0 -2px #ffdd00, 0 4px #0b0c0c;
+  }
+}
+
+.app-design-note__body {
+  padding-top: 5px;
+
+  .govuk-list {
+    font-size: 16px;
+  }
+}
+
+// ---------- v2: service chrome and helpers ----------
+.app-language {
+  margin: 10px 0 0;
+  text-align: right;
+}
+
+.app-login-box {
+  max-width: 460px;
+  padding: 20px;
+  border: 1px solid #b1b4b6;
+}
+
+.app-loading {
+  display: flex;
+  align-items: center;
+  gap: 15px;
+  margin: 40px 0 30px;
+}
+
+.app-spinner {
+  width: 40px;
+  height: 40px;
+  border: 5px solid #dbe6f0;
+  border-top-color: #1d70b8;
+  border-radius: 50%;
+  animation: app-spin 1s linear infinite;
+}
+
+@keyframes app-spin {
+  to { transform: rotate(360deg); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .app-spinner { animation: none; }
+}
+
+// ---------- V7: interruption panel fallback ----------
+// The GOV.UK interruption panel (govuk-panel--interruption) is in GOV.UK Frontend v6.4.0 and later.
+// This kit uses Frontend v5, so these styles stand in for it. Remove them when Frontend is upgraded.
+.govuk-panel--interruption {
+  color: #ffffff;
+  background: #1d70b8;
+  text-align: left;
+  padding: 25px;
+
+  .govuk-panel__title { margin-bottom: 20px; }
+  .govuk-panel__body .govuk-body { color: #ffffff; }
+  .govuk-panel__actions { margin-top: 30px; }
+  .govuk-button-group { margin-bottom: 0; }
+  .govuk-button--inverse { margin-bottom: 0; }
+}

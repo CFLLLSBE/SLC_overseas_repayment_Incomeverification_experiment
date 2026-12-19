@@ -1,0 +1,57 @@
+{% extends "layouts/main.html" %}
+{% from "includes/design-note.html" import designNote %}
+
+{% block title %}What is your gross annual income?{% endblock %}
+
+{% block content %}
+<div class="govuk-grid-row">
+  <div class="govuk-grid-column-two-thirds">
+    {% if errorList %}{{ govukErrorSummary({ titleText: "There is a problem", errorList: errorList }) }}{% endif %}
+    <form method="post" novalidate>
+      <h1 class="govuk-heading-l">What is your gross annual income?</h1>
+      <p class="govuk-body">This is the total amount you earn from this job in a year, before anything is taken off, such as tax or pension.{% if notStarted %} As you have not started this job yet, tell us what you expect to be paid.{% endif %}</p>
+
+      <h2 class="govuk-heading-m">What to include</h2>
+      <p class="govuk-body">Depending on how people are usually paid in your country, this may include:</p>
+      <ul class="govuk-list govuk-list--bullet">
+        <li>basic salary or wages</li>
+        <li>regular overtime payments</li>
+        <li>commission</li>
+        <li>annual or performance-related bonuses</li>
+        <li>other regular allowances, such as shift, housing or transport allowances</li>
+        <li>any extra salary payments, such as a 13th or 14th month’s salary</li>
+        <li>any other regular income from this job that is part of your total earnings</li>
+      </ul>
+      <p class="govuk-body">Do not take off any tax, pension or social security payments.</p>
+
+      {{ govukInput({
+        id: "amount", name: "amount",
+        label: { text: "Gross annual income", classes: "govuk-label--s" },
+        hint: { text: "In " + currencyName + " (" + currencyCode + ")" },
+        prefix: { text: currencyCode },
+        value: data.amount, inputmode: "decimal", spellcheck: false,
+        classes: "govuk-input--width-10",
+        errorMessage: fieldErrors.amount if fieldErrors
+      }) }}
+
+      {{ govukButton({ text: "Continue" }) }}
+    </form>
+
+    {% call designNote("annual income", not data.showDesignNotes) %}
+      <ul class="govuk-list govuk-list--bullet">
+        <li><strong>Changed in V7.4 (1 December):</strong> the income check runs when the customer selects Continue on this page (‘Checking your answers’ follows). Pass → Check your answers. First fail (or part time / irregular hours) → ‘Is your gross annual income correct?’. Other reasons for evidence → You need to upload evidence.</li>
+        <li><strong>Changed in V7 (1 December, user feedback):</strong> customers were confused by ‘before tax’. The question is now ‘What is your gross annual income?’, explained in plain words: ‘before anything is taken off, such as tax or pension’. ‘Do not take off any tax, pension or social security payments’ covers customers who pay their own tax (not every country takes tax off pay). ‘For example, 42000’ is removed from the hint. ‘In [currency] ([code])’ stays, because screen readers do not read the currency code in front of the box. The same wording is used in the page title, Check your answers, error messages and the interruption page.</li>
+        <li><strong>Changed (27 November):</strong> currency is no longer on this page – it has its own question first, as on the board. The currency code sits in front of the amount box (GOV.UK input prefix) and the hint names the currency.</li>
+        <li><strong>Changed (27 November, review):</strong> the ‘Help working out your annual income’ section is removed – too complicated and too many messages stacked on one page. The ‘What to include’ list is enough.</li>
+        <li><strong>Changed in V4 (GDS review, 28 November):</strong> uses ‘job’, not ‘employment’, so the same word is used for the same thing on every new page (‘Do you have more than one job?’, ‘What type of job do you have?’, ‘Have you started this job?’). ‘Employment’ stays only in the service name and the as-is employment status question. V3 used ‘employment’ here to match the board, so SLC to confirm – see docs/handover/decision-log.md (D-03).</li>
+        <li>Customers who have not started the job yet are asked what they expect to be paid. Customers give one annual total.</li>
+        <li><strong>Changed in V6 (orange sticky, R1 flow): country-specific income check.</strong> Country → job title available in the country data set → income range. The amount is converted to the country’s currency if the customer is paid in another currency. Illustrative tolerance: below half the low end, or more than 2.5 times the high end, fails. Only full-time customers with a job title in the list reach the check.</li>
+        <li><strong>Changed in V5 (29 November):</strong> the income check now runs when the customer selects ‘Accept and submit’ on Check your answers, not after this page. A first failed check shows (from V7) the interruption page ‘Is your gross annual income correct?’ – one chance to change the amount, without a warning. See is-your-income-correct.html and routing rule R-09.</li>
+        <li><strong>Routing (27 November board):</strong> customers whose job title is in the list go through the income check (‘Checking your answers’, after ‘Accept and submit’ from V5). Pass: No Evidence route. Fail: upload evidence route, <strong>with no warning message</strong> (orange sticky: ‘Do we need to design a warning message? No. We want to learn user behaviour and test our base on trust assumption’). Customers whose job title is not in the list skip the income check.</li>
+        <li><strong>Board questions on the income check:</strong> range or median? What is the risk tolerance level?</li>
+        <li><strong>Wording to be confirmed:</strong> Christine (SLC) to share the wording for this screen.</li>
+      </ul>
+    {% endcall %}
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,43 @@
+{% extends "layouts/main.html" %}
+{% from "includes/design-note.html" import designNote %}
+
+{% block title %}Which currency are you paid in?{% endblock %}
+
+{% block content %}
+<div class="govuk-grid-row">
+  <div class="govuk-grid-column-two-thirds">
+    {% if errorList %}{{ govukErrorSummary({ titleText: "There is a problem", errorList: errorList }) }}{% endif %}
+
+    <form method="post" novalidate>
+      {{ govukSelect({
+        id: "currencyCode",
+        name: "currencyCode",
+        label: { text: "Which currency are you paid in?", isPageHeading: true, classes: "govuk-label--l" },
+        hint: { text: "If you’re paid in more than one currency, choose the one most of your pay is in. Select the box to see the list, or start typing." },
+        items: currencyItems,
+        errorMessage: fieldErrors.currencyCode if fieldErrors,
+        attributes: {
+          "data-autocomplete": "true",
+          "data-dropdown": "true",
+          "data-current-value": data.currency,
+          "data-min-length": "0",
+          "data-max-results": "200",
+          "data-no-results": "No currency found. Check your spelling."
+        }
+      }) }}
+
+      {{ govukButton({ text: "Continue" }) }}
+    </form>
+
+    {% call designNote("currency – its own question", not data.showDesignNotes) %}
+      <ul class="govuk-list govuk-list--bullet">
+        <li><strong>Changed (27 November, review):</strong> one dropdown list of every currency, in alphabetical order. The radios (local currency, pounds, US dollars, euros) are removed. Showing the customer’s local currency first could hint that their country is treated differently, and customers must not be able to tell which journey they’re on.</li>
+        <li>Same type-ahead dropdown as job title (GOV.UK select enhanced with accessible-autocomplete). Without JavaScript it is a normal select.</li>
+        <li>Nothing is selected in advance, so customers make an active choice.</li>
+        <li><strong>Changed (27 November board):</strong> ‘Currency’ is its own page before the income question (‘What is your gross annual income?’ from V7) (one thing per page).</li>
+        <li>The income page then shows the currency code in front of the amount box.</li>
+      </ul>
+    {% endcall %}
+  </div>
+</div>
+{% endblock %}

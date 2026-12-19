@@ -1,0 +1,35 @@
+{% extends "layouts/main.html" %}
+{% from "includes/design-note.html" import designNote %}
+
+{% block title %}Do you have more than one job?{% endblock %}
+
+{% block content %}
+<div class="govuk-grid-row">
+  <div class="govuk-grid-column-two-thirds">
+    {% if errorList %}{{ govukErrorSummary({ titleText: "There is a problem", errorList: errorList }) }}{% endif %}
+    <form method="post" novalidate>
+      {{ govukRadios({
+        name: "moreThanOneJob",
+        classes: "govuk-radios--inline",
+        fieldset: { legend: { text: "Do you have more than one job?", isPageHeading: true, classes: "govuk-fieldset__legend--l" } },
+        hint: { text: "Include all jobs where you’re an employee, including part time, casual and seasonal work." },
+        items: [
+          { value: "yes", text: "Yes", checked: data.moreThanOneJob == "yes" },
+          { value: "no", text: "No", checked: data.moreThanOneJob == "no" }
+        ],
+        errorMessage: fieldErrors.moreThanOneJob if fieldErrors
+      }) }}
+      {{ govukButton({ text: "Continue" }) }}
+    </form>
+    {% call designNote("do you have more than one job – routing question", not data.showDesignNotes) %}
+      <ul class="govuk-list govuk-list--bullet">
+        <li><strong>New (27 November board):</strong> asked after ‘Which country do you live in?’, for customers in the 5 experiment countries.</li>
+        <li><strong>Yes</strong> → excluded from the experiment: current journey, where customers upload evidence as today. <strong>No</strong> → ‘What type of job do you have?’. Customers are not told which journey they are on.</li>
+        <li>GOV.UK pattern for a yes or no question: the question is the page heading, with inline Yes and No radios.</li>
+        <li>Asking this first means the next question only asks about hours, so its options no longer overlap (the old ‘More than one job’ option is removed).</li>
+        <li>The hint makes sure casual and seasonal work counts as a job. Self-employed or freelance work is covered earlier by ‘What is your employment status?’.</li>
+      </ul>
+    {% endcall %}
+  </div>
+</div>
+{% endblock %}
