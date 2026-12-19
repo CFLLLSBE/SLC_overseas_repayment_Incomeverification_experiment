@@ -132,6 +132,26 @@ const UPDATE_WORKING_DAYS = 'XX'
 const SAMPLE_PERSON = { email: 'alex.morgan@example.com', mobile: 'Not provided', home: '020 7946 0000', address: ['1 Example Street', 'Kelham Island', 'Sheffield', 'S3 8AA'] }
 
 // Only these countries go on to the experiment (27 November board). Everyone else: current journey.
+// V8.3 (UAT M4): other names customers type for a country. Matched on the server (no JavaScript) and shown by the
+// autocomplete. Illustrative list – the live build should take synonyms from the SLC country reference data.
+const COUNTRY_ALIASES = {
+  'United States': ['USA', 'US', 'U.S.', 'U.S.A.', 'America', 'United States of America', 'The States'],
+  'United Arab Emirates': ['UAE', 'U.A.E.', 'Emirates', 'Dubai', 'Abu Dhabi'],
+  Germany: ['Deutschland', 'Federal Republic of Germany'],
+  Australia: ['Aus', 'Commonwealth of Australia'],
+  Canada: ['CA'],
+  Czechia: ['Czech Republic'],
+  'Hong Kong': ['HK', 'Hong Kong SAR'],
+  Ireland: ['Eire', 'Éire', 'Republic of Ireland'],
+  Netherlands: ['Holland', 'The Netherlands', 'Nederland'],
+  'South Korea': ['Korea', 'Republic of Korea'],
+  Spain: ['España', 'Espana'],
+  Switzerland: ['Schweiz', 'Suisse', 'Svizzera'],
+  Turkey: ['Türkiye', 'Turkiye'],
+  Vietnam: ['Viet Nam'],
+  China: ['PRC', "People's Republic of China"]
+}
+
 const EXPERIMENT_COUNTRIES = ['Australia', 'Canada', 'Germany', 'United Arab Emirates', 'United States']
 
 // V6 (30 November, orange sticky 'Country specific dynamic income check'): income ranges by country and job title.
@@ -139,4 +159,4 @@ const EXPERIMENT_COUNTRIES = ['Australia', 'Canada', 'Germany', 'United Arab Emi
 // ILLUSTRATIVE ONLY. In the live service this is the external job title and income band data (ILOSTAT, ISCO-08), held in the back end.
 const COUNTRY_INCOME = require('../data/country-income.json')
 
-module.exports = { COUNTRY_INCOME, ISCO_MAJOR, EXPERIMENT_COUNTRIES, COUNTRIES, CURRENCIES, JOBS, INDUSTRIES, INDUSTRY_ALT, WORK_TYPES, EMPLOYMENT_STATUSES, UPDATE_WORKING_DAYS, SAMPLE_PERSON }
+module.exports = { COUNTRY_ALIASES, COUNTRY_INCOME, ISCO_MAJOR, EXPERIMENT_COUNTRIES, COUNTRIES, CURRENCIES, JOBS, INDUSTRIES, INDUSTRY_ALT, WORK_TYPES, EMPLOYMENT_STATUSES, UPDATE_WORKING_DAYS, SAMPLE_PERSON }

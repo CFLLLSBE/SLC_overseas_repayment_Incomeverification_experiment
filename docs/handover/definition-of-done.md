@@ -62,3 +62,4 @@ From the GDS design, content and component review of V3. Status as at V6, 30 Nov
 
 - [x] Check your answers: ‘Any information found to be false may be regarded as fraudulent.’ is the last line before ‘Accept and submit’ on every route
 - [x] 69 of 69 tests pass; route walk checks the line on all 22 Check your answers screens, 0 problems
+- [x] V8.3: 78 of 78 tests pass (number formats, change of job title or type of job on Check your answers, Back after ‘No, change my income’, country names); route walk 0 problems

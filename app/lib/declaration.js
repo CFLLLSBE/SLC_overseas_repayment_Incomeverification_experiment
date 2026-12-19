@@ -1,7 +1,7 @@
 // Journey logic for "Update your employment details" with the No Evidence experiment.
 // Pure functions over the session data object so they can be unit tested.
 
-const { COUNTRIES, CURRENCIES, JOBS, INDUSTRIES, WORK_TYPES, EXPERIMENT_COUNTRIES, COUNTRY_INCOME } = require('./data')
+const { COUNTRY_ALIASES, COUNTRIES, CURRENCIES, JOBS, INDUSTRIES, WORK_TYPES, EXPERIMENT_COUNTRIES, COUNTRY_INCOME } = require('./data')
 
 const PATHS = {
   start: '/',
@@ -39,16 +39,53 @@ const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 
 const clean = v => (Array.isArray(v) ? v[v.length - 1] : v ?? '').toString().trim()
 const lower = v => clean(v).toLowerCase()
 
-const findCountry = name => COUNTRIES.find(c => c.name.toLowerCase() === lower(name))
+// V8.3 (UAT M4): also matches other names, such as USA, UAE or Deutschland (dots, 'the' and extra spaces ignored)
+const normCountry = v => lower(v).replace(/\./g, '').replace(/^the\s+/, '').replace(/\s+/g, ' ').trim()
+const findCountry = name => {
+  const n = normCountry(name)
+  if (!n) return undefined
+  return COUNTRIES.find(c => normCountry(c.name) === n || (COUNTRY_ALIASES[c.name] || []).some(a => normCountry(a) === n))
+}
 const findJob = title => JOBS.find(j => j.title.toLowerCase() === lower(title))
 const findIndustry = name => INDUSTRIES.find(i => i.toLowerCase() === lower(name))
 
-// Returns a number, or NaN if the text is not a valid amount
+// Returns a number, or NaN if the text is not a valid amount.
+// V8.3 (UAT H1): reads both number styles customers use overseas, so the back end gets the amount they meant:
+//   50,000 / 50.000 / 50 000 / 50'000 -> 50000      3500.50 / 3500,50 -> 3500.5
+//   1,234,567.89 / 1.234.567,89       -> 1234567.89
+// Rules: if both '.' and ',' are used, the last one is the decimal point. If only one is used more than once, it
+// separates thousands. If it is used once with exactly 3 digits after it, it separates thousands (no one earns
+// 50.000 a year); otherwise it is the decimal point. Thousands groups must be 3 digits, or the amount is not valid.
+// Currency symbols or codes before or after the number (£, €, EUR, AUD) are ignored.
 function parseAmount (raw) {
-  const text = clean(raw)
-  if (!text || !/\d/.test(text)) return NaN
-  const n = Number(text.replace(/[,\s]|^[^\d.-]+/g, ''))
-  return isNaN(n) ? NaN : Math.round(n * 100) / 100
+  let t = clean(raw)
+  if (!t || !/\d/.test(t)) return NaN
+  t = t.replace(/^[^\d.,-]+/, '').replace(/[^\d.,]+$/, '').replace(/[\s\u00a0\u202f'’]/g, '')
+  let sign = 1
+  if (t.startsWith('-')) { sign = -1; t = t.slice(1) }
+  if (!/^\d[\d.,]*$/.test(t) || /[.,]$/.test(t)) return NaN
+  const dots = (t.match(/\./g) || []).length
+  const commas = (t.match(/,/g) || []).length
+  let int = t; let dec = ''; let group = null
+  if (dots && commas) {
+    const decSep = t.lastIndexOf('.') > t.lastIndexOf(',') ? '.' : ','
+    group = decSep === '.' ? ',' : '.'
+    if ((decSep === '.' ? dots : commas) > 1) return NaN
+    ;[int, dec] = t.split(decSep)
+    if (dec.includes(group)) return NaN
+  } else if (dots || commas) {
+    const sep = dots ? '.' : ','
+    const parts = t.split(sep)
+    if (parts.length > 2 || (parts[1].length === 3 && parts[0] !== '0')) group = sep
+    else { int = parts[0]; dec = parts[1] }
+  }
+  if (group) {
+    const g = int.split(group)
+    if (g[0].length < 1 || g[0].length > 3 || g.slice(1).some(x => x.length !== 3)) return NaN
+    int = g.join('')
+  }
+  const n = Number(int + (dec ? '.' + dec : ''))
+  return isNaN(n) ? NaN : sign * Math.round(n * 100) / 100
 }
 
 function leftDate (d) {
@@ -103,7 +140,7 @@ function plausibility (d) {
 }
 
 // Only the experiment countries go on to the new journey
-const inExperiment = d => EXPERIMENT_COUNTRIES.includes(clean(d.country))
+const inExperiment = d => { const c = findCountry(d.country); return Boolean(c) && EXPERIMENT_COUNTRIES.includes(c.name) }   // V8.3: USA, UAE… count too
 
 // "Match with job title in database?" (27 November board)
 const jobMatched = d => Boolean(findJob(d.jobTitle))
@@ -157,6 +194,7 @@ function tags (d) {
 
 // Why the customer is on the upload evidence route (stored for operations and analysis, never shown to customers)
 function evidenceReason (d) {
+  if (d.changedAtCheckAnswers && d.evidenceReason) return d.evidenceReason   // V8.3: set when the route switched after a change
   if (d.workType === 'part') return 'part-time'
   if (d.workType === 'casual') return 'irregular-hours'
   if (!jobMatched(d)) return 'job-title-not-in-list'
@@ -192,7 +230,8 @@ function record (d) {
     secondChanceShown: Boolean(d.secondChanceUsed),
     incomeConfirmed: d.secondChanceUsed ? (d.confirmIncome || null) : null,   // 'yes' or 'no' on 'Is your gross annual income correct?' (full time, failed check)
     firstIncome: d.firstIncome || null,
-    changesBeforeSubmitting: d.changeCount || 0
+    changesBeforeSubmitting: d.changeCount || 0,
+    changedAtCheckAnswers: d.changedAtCheckAnswers || null   // V8.3: 'job-title' or 'type-of-job' if changed on Check your answers (then upload evidence)
   }
 }
 
@@ -264,6 +303,6 @@ const workRows = (d, links = true, only) => [
 const reference = () => 'OSR-' + Math.random().toString(36).slice(2, 6).toUpperCase() + '-' + Math.floor(1000 + Math.random() * 9000)
 
 module.exports = {
-  PATHS, ORDER, clean, findCountry, findJob, findIndustry, parseAmount, leftDate, leftText, startDate, startText, notStarted, employerDone, annualGBP, money, incomeText,
+  PATHS, ORDER, clean, findCountry, normCountry, findJob, findIndustry, parseAmount, leftDate, leftText, startDate, startText, notStarted, employerDone, annualGBP, money, incomeText,
   incomeComplete, incomeRange, inCountryData, plausibility, inExperiment, fullTime, jobMatched, jobCode, submitOutcome, tags, evidenceReason, onEvidenceRoute, record, needsEvidence, firstMissing, isAhead, circumstanceRows, workRows, reference
 }

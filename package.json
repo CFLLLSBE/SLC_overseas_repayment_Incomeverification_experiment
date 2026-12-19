@@ -1,6 +1,6 @@
 {
   "name": "slc-overseas-repayment-verification-prototype",
-  "version": "8.2.0",
+  "version": "8.3.0",
   "description": "GOV.UK Prototype Kit prototype: Update your employment details, with the No Evidence experiment for employed overseas customers (V5: second chance on the income check, ISCO-08 job title codes)",
   "private": true,
   "license": "MIT",

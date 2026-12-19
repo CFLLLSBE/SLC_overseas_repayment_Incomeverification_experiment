@@ -4,9 +4,9 @@
 
 | | |
 |---|---|
-| **Prototype version** | V8.2 (18 December 2026) |
+| **Prototype version** | V8.3 (19 December 2026) |
 | **Service name shown to customers** | Update your employment details |
-| **Built from** | Team board “Verification simplification flow R3” (18 December 2026), the BAU “Check and confirm” screenshot (8 December 2026) and team decisions D-01 to D-30 |
+| **Built from** | Team board “Verification simplification flow R3” (18 December 2026), the BAU “Check and confirm” screenshot (8 December 2026) and team decisions D-01 to D-35 |
 | **Source of truth** | GOV.UK Prototype Kit app in the GitHub repository `CFLLLSBE/SLC_overseas_repayment_Incomeverification_experiment` |
 | **Audience** | SLC business analysts, product owner, DevOps |
 | **Status** | Research prototype. Income ranges, job titles, ISCO-08 codes and exchange rates are illustrative. It is not a live service and has not been assessed against the GDS Service Standard. |
@@ -86,7 +86,7 @@ Every Intervention customer answers the same questions in the same order, whatev
 | Q4 | **Have you started this job?** | Yes / No | Supports future jobs |
 | Q4a | **When will you start this job?** (only if No) | Date, from today to 12 months ahead | The income question then asks what they **expect** to earn |
 | Q5 | **Which currency are you paid in?** | Autocomplete list, nothing preselected (so the country is not hinted) | |
-| Q6 | **What is your gross annual income?** | Amount, with guidance on what to include (salary, overtime, commission, bonuses, allowances, 13th/14th month pay). “Do not take off any tax, pension or social security payments.” | **Continue runs the income check** |
+| Q6 | **What is your gross annual income?** | Amount, with guidance on what to include (salary, overtime, commission, bonuses, allowances, 13th/14th month pay). “Do not take off any tax, pension or social security payments.” | **Continue runs the income check**. V8.3: ‘50.000’, ‘50,000’ and ‘50 000’ all mean fifty thousand; ‘3500,50’ and ‘3500.50’ both mean 3500.50 (D-31) |
 | – | **Checking your answers…** | Holding page shown to **everyone** | Hides which pathway the customer is on |
 
 ---
@@ -176,6 +176,15 @@ Same as P8. `evidenceReason` = `irregular-hours`.
 
 Adds **When will you start this job?** after “Have you started this job?”. The income question asks what they expect to earn. Open question: can RPA hold the CLASS decision until after the start date (Christine to check)?
 
+### P13 – Job title or type of job changed on Check your answers (V8.3, any pathway before submit)
+
+If the customer selects **Change** next to **Job title** or **Type of job** on Check your answers and gives a **different** answer, they do not go straight back. They go through every question after the one they changed, with their answers already filled in:
+
+- job title changed: Who do you work for? → Have you started this job? → (When will you start?) → Which currency? → What is your gross annual income? → Checking your answers
+- type of job changed: Which industry does your employer work in? → What is your job title? → then as above
+
+Then **You need to upload evidence** → upload → Check your answers (recap, with “Your evidence”) → **Accept and submit** → Thanks, you’re done. The income check does not run again and there is no interruption page. A customer who had already uploaded evidence uploads again. If the answer is the same (case and spaces ignored), they go straight back to Check your answers and their route does not change. Changes to any other answer work as before (back to Check your answers; a change of income on the No Evidence route runs the check again). Tags: Intervention / **Evidence** / null. `evidenceReason` job-title-changed-at-check-answers or type-of-job-changed-at-check-answers (customers already on the evidence route keep their first reason); `changedAtCheckAnswers` job-title or type-of-job (rule R-14, D-32).
+
 ### P11 – Full time, randomised to Control (live only)
 
 Goes back to the BAU journey straight after “What type of job do you have?”. In BAU the next screen is “What currency do you get paid in?”. Tags: **Control** / null / null. **Not simulated in the prototype.**
@@ -197,6 +206,7 @@ Lives in the UK, not employed, lives outside the 5 countries, or has more than o
 | P7 | No country data for title | Yes | No | Evidence | null | job-title-not-in-country-data |
 | P8 | Part time | Yes | No | Evidence | null | part-time |
 | P9 | Irregular hours | Yes | No | Evidence | null | irregular-hours |
+| P13 | Job title / type of job changed on Check your answers (V8.3) | Yes | No | Evidence | null | job-title- / type-of-job-changed-at-check-answers |
 | P11 | Control (live) | BAU | BAU | null | null | – |
 | P12 | Excluded | BAU | BAU | null | null | – |
 
@@ -208,7 +218,7 @@ Every Intervention pathway ends on the same **Thanks, you’re done** page, word
 
 | Rule | Logic | Owner to confirm |
 |---|---|---|
-| R-03 Country | Only Australia, Canada, Germany, United Arab Emirates and United States join the experiment | SLC experiment owner |
+| R-03 Country | Only Australia, Canada, Germany, United Arab Emirates and United States join the experiment. V8.3: other names such as USA, America, UAE, Dubai and Deutschland are recognised and saved as the list name (D-34) | SLC experiment owner |
 | R-04 One job | “More than one job” = Yes → BAU | SLC experiment owner |
 | R-12 Randomisation (live) | Full time only, 50% Control / 50% Intervention, once per application. Must be **server-side and auditable**. Does a returning customer keep the same group? (Q-17) | SLC data / DevOps |
 | R-06 Job title | Matched to a list; each title has an ISCO-08 code. Free text allowed; no match → upload evidence | SLC data owner |
@@ -216,6 +226,7 @@ Every Intervention pathway ends on the same **Thanks, you’re done** page, word
 | R-07 Income check | Declared income converted to the country’s currency. **Fails if below 0.5 × the low end or above 2.5 × the high end** of the range for that title and country. These tolerances are illustrative | SLC risk / data science |
 | R-09 One chance | First fail → interruption page, once per application. Held on the server against the application (what counts as “the same application” is open – Q-09) | SLC experiment owner / risk |
 | R-13 Risk sample (live) | 10% of passes, decided once, sent to upload evidence on the same page as everyone else | SLC risk |
+| R-14 Change on Check your answers (V8.3) | A different job title or type of job → every question after it → upload evidence → recap → submit. No new check | SLC experiment owner |
 | R-11 Stay on evidence route | Once on the upload evidence route, the customer stays on it. Changes on the final Check your answers do **not** re-run the check | – |
 | Timing | The check runs on **Continue on the income page**, not on submit. Nothing is submitted until **Accept and submit** | – |
 
@@ -286,6 +297,7 @@ Every Intervention pathway ends on the same **Thanks, you’re done** page, word
 | `annualIncome`, `currency`, `incomeRangeUsed` | Declared income and the range it was checked against |
 | `secondChanceShown`, `incomeConfirmed`, `firstIncome` | Whether the interruption page was shown, the answer, and the first amount and currency |
 | `changesBeforeSubmitting` | Number of changes made from Check your answers |
+| `changedAtCheckAnswers` | V8.3: job-title / type-of-job if that answer was changed on Check your answers (customer then uploaded evidence), otherwise null |
 
 Logs and analytics must not contain income, job titles, employer names or free text.
 

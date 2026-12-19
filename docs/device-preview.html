@@ -1,5 +1,5 @@
 <!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>SLC overseas repayment verification prototype V8.2 – device preview</title>
+<title>SLC overseas repayment verification prototype V8.3 – device preview</title>
 <style>
 body{margin:0;font-family:Arial,sans-serif;background:#e8e8e8;color:#0b0c0c}
 header{background:#0b0c0c;color:#fff;padding:12px 20px;display:flex;flex-wrap:wrap;gap:10px;align-items:center}
@@ -264,7 +264,7 @@ iframe{border:0;display:block;background:#fff}
 &lt;/head&gt;
 &lt;body class="hide-notes"&gt;
 &lt;a href="#main" class="skip"&gt;Skip to main content&lt;/a&gt;
-&lt;div class="proto-strip"&gt;&lt;div class="container"&gt;&lt;strong&gt;PROTOTYPE&lt;/strong&gt;SLC overseas repayment verification prototype V8.2. For research only – this is not a real service and nothing you enter is saved or sent.&lt;/div&gt;&lt;/div&gt;
+&lt;div class="proto-strip"&gt;&lt;div class="container"&gt;&lt;strong&gt;PROTOTYPE&lt;/strong&gt;SLC overseas repayment verification prototype V8.3. For research only – this is not a real service and nothing you enter is saved or sent.&lt;/div&gt;&lt;/div&gt;
 &lt;div class="legacy-head" aria-hidden="false"&gt;&lt;div class="container"&gt;&lt;span class="gov-logo"&gt;GOV.UK&lt;/span&gt;&lt;span class="legacy-title"&gt;Update your employment details&lt;/span&gt;&lt;/div&gt;&lt;div class="container legacy-bar"&gt;&lt;/div&gt;&lt;div class="container legacy-lang"&gt;&lt;a href="#" onclick="return false"&gt;Cymraeg&lt;/a&gt;&lt;/div&gt;&lt;/div&gt;
 &lt;header class="gov" role="banner"&gt;&lt;div class="container"&gt;
   &lt;span class="gov-logo"&gt;GOV&lt;span class="dot"&gt;.&lt;/span&gt;UK&lt;/span&gt;
@@ -298,6 +298,31 @@ const COUNTRIES = [
  ["Singapore","SGD",1.1],["South Africa","ZAR",.5],["South Korea","KRW",.9],["Spain","EUR",.8],["Sweden","SEK",1.1],["Switzerland","CHF",1.4],
  ["Thailand","THB",.4],["Turkey","TRY",.4],["United Arab Emirates","AED",.9],["United States","USD",1.2],["Vietnam","VND",.3]
 ];
+// V8.3 (UAT M4): other names customers type for a country (illustrative – live: SLC country reference data)
+const COUNTRY_ALIASES = {"United States":["USA","US","U.S.","U.S.A.","America","United States of America","The States"],"United Arab Emirates":["UAE","U.A.E.","Emirates","Dubai","Abu Dhabi"],"Germany":["Deutschland","Federal Republic of Germany"],"Australia":["Aus","Commonwealth of Australia"],"Canada":["CA"],"Czechia":["Czech Republic"],"Hong Kong":["HK","Hong Kong SAR"],"Ireland":["Eire","Éire","Republic of Ireland"],"Netherlands":["Holland","The Netherlands","Nederland"],"South Korea":["Korea","Republic of Korea"],"Spain":["España","Espana"],"Switzerland":["Schweiz","Suisse","Svizzera"],"Turkey":["Türkiye","Turkiye"],"Vietnam":["Viet Nam"],"China":["PRC","People's Republic of China"]};
+const normCountry = v =&gt; String(v ?? "").toLowerCase().replace(/\./g, "").trim().replace(/^the\s+/, "").replace(/\s+/g, " ");
+const findCountry = v =&gt; { const n = normCountry(v); return n ? COUNTRIES.find(c =&gt; normCountry(c[0]) === n || (COUNTRY_ALIASES[c[0]] || []).some(a =&gt; normCountry(a) === n)) : undefined; };
+// V8.3 (UAT H1): reads 50,000 / 50.000 / 50 000 and 3500.50 / 3500,50 the way the customer meant (same rules as the kit's parseAmount)
+function parseAmount(raw) {
+  let t = String(raw ?? "").trim();
+  if (!t || !/\d/.test(t)) return NaN;
+  t = t.replace(/^[^\d.,-]+/, "").replace(/[^\d.,]+$/, "").replace(/[\s\u00a0\u202f'’]/g, "");
+  let sign = 1; if (t.startsWith("-")) { sign = -1; t = t.slice(1); }
+  if (!/^\d[\d.,]*$/.test(t) || /[.,]$/.test(t)) return NaN;
+  const dots = (t.match(/\./g) || []).length, commas = (t.match(/,/g) || []).length;
+  let int = t, dec = "", group = null;
+  if (dots &amp;&amp; commas) {
+    const decSep = t.lastIndexOf(".") &gt; t.lastIndexOf(",") ? "." : ","; group = decSep === "." ? "," : ".";
+    if ((decSep === "." ? dots : commas) &gt; 1) return NaN;
+    [int, dec] = t.split(decSep); if (dec.includes(group)) return NaN;
+  } else if (dots || commas) {
+    const sep = dots ? "." : ",", parts = t.split(sep);
+    if (parts.length &gt; 2 || (parts[1].length === 3 &amp;&amp; parts[0] !== "0")) group = sep; else { int = parts[0]; dec = parts[1]; }
+  }
+  if (group) { const g = int.split(group); if (g[0].length &lt; 1 || g[0].length &gt; 3 || g.slice(1).some(x =&gt; x.length !== 3)) return NaN; int = g.join(""); }
+  const n = Number(int + (dec ? "." + dec : ""));
+  return isNaN(n) ? NaN : sign * Math.round(n * 100) / 100;
+}
 const EXPERIMENT_COUNTRIES = ["Australia","Canada","Germany","United Arab Emirates","United States"];   // 27 November board
 // currency: [name, GBP per 1 unit (illustrative)]
 const CUR = {GBP:["Pounds sterling",1],AUD:["Australian dollars",.51],EUR:["Euros",.87],BRL:["Brazilian reais",.14],CAD:["Canadian dollars",.55],
@@ -464,6 +489,7 @@ const toEvidenceRoute = () =&gt; { S.evidenceReason = evidenceReason(); S.eviden
 const awaitingConfirm = () =&gt; !!S.secondChanceUsed &amp;&amp; !S.ref &amp;&amp; !S.evidenceRoute &amp;&amp; firstMissing() === "answers" &amp;&amp; fullTime() &amp;&amp; submitOutcome() !== "noEvidence";                                      // job title found in the job title database
 const needsEvidence = () =&gt; !fullTime() || !jobMatched() || !inCountryData() || !!plausibility();   // upload evidence route
 function evidenceReason() {
+  if (S.changedAtCheckAnswers &amp;&amp; S.evidenceReason) return S.evidenceReason;   // V8.3
   if (S.workType === "part") return "part-time";
   if (S.workType === "casual") return "irregular-hours";
   if (!jobMatched()) return "job-title-not-in-list";
@@ -478,7 +504,7 @@ function record() {
   return {experimentCondition: t.experiment_condition, routingDecision: t.routing_decision, riskSampled: t.risk_sampled, route: onEvidenceRoute() ? "upload-evidence" : "no-evidence", evidenceReason: onEvidenceRoute() ? (S.evidenceReason || evidenceReason()) : null, country: S.country, typeOfJob: S.workType,
     jobTitle: S.jobTitle, jobTitleInList: jobMatched(), isco08: c ? c.code : null, industry: S.industry, annualIncome: S.amount, currency: S.currency,
     incomeRangeUsed: r ? {currency: r.currency, low: r.low, high: r.high} : null, secondChanceShown: !!S.secondChanceUsed, incomeConfirmed: S.secondChanceUsed ? (S.confirmIncome || null) : null, firstIncome: S.firstIncome || null,
-    changesBeforeSubmitting: S.changeCount || 0};
+    changesBeforeSubmitting: S.changeCount || 0, changedAtCheckAnswers: S.changedAtCheckAnswers || null};
 }
 
 const ORDER = ["uk","status","login","details","told","left","country","more","type","industry","job","employer","started","startdate","currency","income","answers"];
@@ -525,6 +551,15 @@ function saved(change, next) {
   if (fm === "answers") return go("answers");   // V5: the income check runs on 'Accept and submit', not after a change
   go(fm, true);
 }
+
+// V8.3 (UAT M1, team decision 19 December): a real change to the TYPE OF JOB or JOB TITLE on Check your answers goes
+// through every question after it (answers kept), then upload evidence, then Check your answers and 'Accept and submit'.
+function startRedo(what) {
+  S.changeCount = (S.changeCount || 0) + 1; S.changedAtCheckAnswers = what;
+  if (!S.evidenceRoute) S.evidenceReason = what + "-changed-at-check-answers";
+  S.evidenceRoute = true; S.routingDecision = "Evidence"; S.uploaded = null; S.redo = true;
+}
+const sameText = (a, b) =&gt; String(a ?? "").trim().replace(/\s+/g, " ").toLowerCase() === String(b ?? "").trim().replace(/\s+/g, " ").toLowerCase();
 
 // V7.4: the back-end check after the income page. Pass: Check your answers. First fail / part time: interruption. Otherwise: upload evidence.
 function runCheck() {
@@ -678,7 +713,8 @@ type: { render: c =&gt; `
   submit: c =&gt; {
     const v = $("input[name=work]:checked");
     if (!v) return errors = [{id:"work", msg:"Select the type of job you have"}];
-    S.workType = v.value; errors = [];
+    const was = S.workType; S.workType = v.value; errors = [];
+    if (c &amp;&amp; was &amp;&amp; was !== S.workType) { startRedo("type-of-job"); return go("industry"); }
     // V8.1: live randomisation (full time 50% Control -&gt; BAU) is not simulated – everyone goes on
     saved(c, "industry");
   }},
@@ -809,9 +845,9 @@ country: { render: c =&gt; `
     "From review: the names customers see do not need to follow the classification’s naming convention, as long as each one maps to the right code in the database behind the scenes.",
     "The same rule applies to job titles and industries: plain words on screen, codes stored in the background.",
     "&lt;strong&gt;Changed (27 November board):&lt;/strong&gt; only Australia, Canada, Germany, the United Arab Emirates and the United States go on to the experiment. Customers in any other country continue in the current journey. They are not told."])}`,
-  setup: () =&gt; autocomplete($("#country"), COUNTRIES.map(c =&gt; ({label:c[0]})), {min:1, max:8, none:"No country found. Check your spelling."}),
+  setup: () =&gt; autocomplete($("#country"), COUNTRIES.map(c =&gt; ({label:c[0], alt:(COUNTRY_ALIASES[c[0]] || []).join(" ").toLowerCase()})), {min:1, max:8, none:"No country found. Check your spelling."}),
   submit: c =&gt; {
-    const v = $("#country").value.trim(), m = COUNTRIES.find(x =&gt; x[0].toLowerCase() === v.toLowerCase());
+    const v = $("#country").value.trim(), m = findCountry(v);   // V8.3: also USA, UAE, Deutschland…
     if (!m) return errors = [{id:"country", msg: v ? "Choose a country from the list" : "Enter the country you live in"}];
     S.country = m[0];
     if (!inExperiment()) return go("bau");
@@ -845,7 +881,9 @@ job: { render: c =&gt; `
     if (v.length &lt; 2 || !/[a-z]/i.test(v)) return errors = [{id:"job", msg:"Job title must be at least 2 letters"}];
     if (v.length &gt; 80) return errors = [{id:"job", msg:"Job title must be 80 characters or fewer"}];
     const m = JOBS.find(j =&gt; j[0].toLowerCase() === v.toLowerCase());
-    S.jobTitle = m ? m[0] : v; saved(c, "employer");
+    const was = S.jobTitle; S.jobTitle = m ? m[0] : v;
+    if (c &amp;&amp; was &amp;&amp; !sameText(was, S.jobTitle)) { startRedo("job-title"); return go("employer"); }
+    saved(c, "employer");
   }},
 
 industry: { render: c =&gt; `
@@ -963,7 +1001,7 @@ startdate: { render: c =&gt; `
   }},
 
 /* ---------- Which currency are you paid in (27 November board: its own page) ---------- */
-currency: { render: c =&gt; `${backLink(notStarted() ? "startdate" : "started", c)}${errSummary()}
+currency: { render: c =&gt; `${S.confirmIncome === "no" &amp;&amp; awaitingConfirm() ? backLink("is-your-income-correct") : backLink(notStarted() ? "startdate" : "started", c)}${errSummary()}
   &lt;div class="form" data-form&gt;&lt;div class="form-group${hasErr("cur")}"&gt;
     &lt;h1 tabindex="-1"&gt;&lt;label for="cur" style="margin:0"&gt;Which currency are you paid in?&lt;/label&gt;&lt;/h1&gt;
     &lt;div class="hint" id="cur-hint"&gt;If you’re paid in more than one currency, choose the one most of your pay is in. Select the box to see the list, or start typing.&lt;/div&gt;
@@ -1022,13 +1060,15 @@ income: { render: c =&gt; {
     "&lt;strong&gt;Board questions on the income check:&lt;/strong&gt; range or median? What is the risk tolerance level?",
     "&lt;strong&gt;Wording to be confirmed:&lt;/strong&gt; Christine (SLC) to share the wording for this screen."])}`; },
   submit: c =&gt; {
-    const raw = $("#amount").value.trim(), n = Number(raw.replace(/[,\s]|^[^\d.-]+/g, ""));
+    const raw = $("#amount").value.trim(), n = parseAmount(raw);
     errors = []; S.amountRaw = raw;
     if (!raw) errors.push({id:"amount", msg:"Enter your gross annual income"});
-    else if (isNaN(n) || !/\d/.test(raw)) errors.push({id:"amount", msg:"Gross annual income must be a number, like 42000 or 3500.50"});
+    else if (isNaN(n)) errors.push({id:"amount", msg:"Gross annual income must be a number, like 42000 or 3500.50"});
     else if (n &lt;= 0) errors.push({id:"amount", msg:"Gross annual income must be more than 0"});
     if (errors.length) { S.amount = null; return; }
-    S.amount = Math.round(n*100)/100;
+    S.amount = n;
+    // V8.3: last question after a change of type of job or job title on Check your answers: upload evidence next
+    if (S.redo &amp;&amp; firstMissing() === "answers") { S.redo = false; S.afterChecking = "upload-intro"; return go("checking"); }
     // V7.4: the income check runs HERE, on Continue. Already on the upload evidence route: no check.
     if (onEvidenceRoute() || firstMissing() !== "answers") return saved(c, "answers");
     if (c) S.changeCount = (S.changeCount || 0) + 1;
@@ -1038,7 +1078,7 @@ income: { render: c =&gt; {
 checking: { render: () =&gt; { setTimeout(() =&gt; { if (route().page === "checking") go(S.afterChecking || firstMissing(), false, {replace:true}); }, 1400);
   return `&lt;div class="loading" role="status"&gt;&lt;span class="spinner" aria-hidden="true"&gt;&lt;/span&gt;&lt;h1 class="h-m" style="margin:0" tabindex="-1"&gt;Checking your answers…&lt;/h1&gt;&lt;/div&gt;`; } },
 
-answers: { render: () =&gt; { const recap = onEvidenceRoute() &amp;&amp; !!S.uploaded; return `
+answers: { render: () =&gt; { const recap = onEvidenceRoute() &amp;&amp; !!S.uploaded; S.redo = false; return `
   ${recap ? backLink("upload") : backLink("income")}
   &lt;h1 tabindex="-1"&gt;Check your answers before submitting your details&lt;/h1&gt;
   &lt;h2 class="h-m"&gt;Your circumstances&lt;/h2&gt;
@@ -1055,6 +1095,7 @@ answers: { render: () =&gt; { const recap = onEvidenceRoute() &amp;&amp; !!S.upl
     `&lt;strong&gt;Changed in V8 (18 December, R3 board):&lt;/strong&gt; ‘Your employer’s industry’ now comes before ‘Job title’. Tags so far: ${tagsText()}.`,
     recap ? "&lt;strong&gt;V7 recap (1 December board):&lt;/strong&gt; this customer is on the upload evidence route and has uploaded evidence. This is the last check before submitting. ‘Accept and submit’ → ‘Thanks, you’re done’. Changes made here do &lt;strong&gt;not&lt;/strong&gt; run the income check again." : onEvidenceRoute() ? "&lt;strong&gt;V7:&lt;/strong&gt; on the upload evidence route, evidence not uploaded yet. ‘Accept and submit’ goes to ‘You need to upload evidence’." : "&lt;strong&gt;New in V7 (1 December board):&lt;/strong&gt; customers on the upload evidence route see this page again after uploading evidence, as a recap with a ‘Your evidence’ section, and submit from there. The ‘By submitting…’ declaration is the confirmation (no checkbox, team to confirm).",
     "&lt;strong&gt;Changed in V6 (30 November): ‘submit’ at the final step on every route.&lt;/strong&gt; The heading, section heading, declaration and button now say ‘submit’ (‘Accept and submit’). The confirmation panel says ‘Details submitted’. This reverses the V4 ‘send’ wording at the team’s request (decision D-01).",
+    "&lt;strong&gt;Changed in V8.3 (19 December, team decision D-32):&lt;/strong&gt; a &lt;strong&gt;different&lt;/strong&gt; job title or type of job goes through every question after it (answers kept), then ‘You need to upload evidence’ → upload → this page (recap) → ‘Accept and submit’. No new income check, no interruption page. The same answer comes straight back here.",
     `&lt;strong&gt;Change details (R1 flow):&lt;/strong&gt; each Change link goes back to the step that needs changing, then returns here. &lt;strong&gt;Tracking (orange sticky):&lt;/strong&gt; every change made from this page is counted for the session and saved with the application. Changes so far: ${S.changeCount || 0}.`,
     (r =&gt; `&lt;strong&gt;Route (R1 flow):&lt;/strong&gt; ${!fullTime() ? "part time or irregular hours – upload evidence route. Job title asked and saved (V7.1), no income check." : !jobMatched() ? "job title not in the list – upload evidence route, no income check." : !r ? "job title not in this country’s income data – upload evidence route, no income check." : `income check against ${r.currency} ${r.low.toLocaleString("en-GB")} to ${r.high.toLocaleString("en-GB")} a year (illustrative range for this job title in ${esc(S.country)}).`}`)(incomeRange()),
     "&lt;strong&gt;Changed in V3 (25 November, orange sticky):&lt;/strong&gt; currency and annual income are now on separate lines, so customers check the amount and the currency separately. Both Change links go to the income page, where both are asked.",

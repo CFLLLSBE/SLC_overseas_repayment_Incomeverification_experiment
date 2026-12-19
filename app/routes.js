@@ -65,7 +65,7 @@
 const govukPrototypeKit = require('govuk-prototype-kit')
 const router = govukPrototypeKit.requests.setupRouter()
 
-const { EXPERIMENT_COUNTRIES, COUNTRIES, CURRENCIES, INDUSTRIES, INDUSTRY_ALT, JOBS, WORK_TYPES, EMPLOYMENT_STATUSES, SAMPLE_PERSON } = require('./lib/data')
+const { COUNTRY_ALIASES, EXPERIMENT_COUNTRIES, COUNTRIES, CURRENCIES, INDUSTRIES, INDUSTRY_ALT, JOBS, WORK_TYPES, EMPLOYMENT_STATUSES, SAMPLE_PERSON } = require('./lib/data')
 const D = require('./lib/declaration')
 const validate = require('./lib/validate')
 
@@ -93,6 +93,21 @@ function next (req, res, nextPage) {
   res.redirect(P[fm] + (fm === 'currentJourney' ? '' : '?change=true'))
 }
 const back = (req, page) => isChange(req) ? P.answers : P[page]
+
+// V8.3 (UAT M1, team decision 19 December): changing the TYPE OF JOB or the JOB TITLE on Check your answers can change
+// the route, so the customer does not go straight back to Check your answers. They go through every question after the
+// one they changed (answers kept), then upload evidence, then Check your answers (recap) and 'Accept and submit'.
+// No income check runs again and there is no interruption page. Only when the answer is actually different.
+function startRedo (d, what) {
+  d.changeCount = (d.changeCount || 0) + 1
+  d.changedAtCheckAnswers = what
+  if (!D.onEvidenceRoute(d)) d.evidenceReason = what + '-changed-at-check-answers'
+  d.evidenceRoute = true
+  d.routingDecision = 'Evidence'
+  delete d.evidenceUploaded      // evidence for the new answers
+  d.redo = true
+}
+const sameText = (a, b) => D.clean(a).replace(/\s+/g, ' ').toLowerCase() === D.clean(b).replace(/\s+/g, ' ').toLowerCase()
 
 // Stop people skipping ahead in the journey
 function guard (page) {
@@ -186,6 +201,7 @@ router.post(P.type, guard('type'), (req, res) => {
   // V8.1: in the live service full time is randomised here (50% Control -> BAU, 50% Intervention). Not simulated in the
   // prototype: every full-time customer goes on to the experiment (Intervention). Part time and irregular hours are
   // always Intervention (upload evidence route, data captured).
+  if (isChange(req) && d.cya && d.cya.workType !== d.workType) { startRedo(d, 'type-of-job'); return res.redirect(P.industry) }
   next(req, res, 'industry')
 })
 
@@ -239,7 +255,7 @@ function renderCountry (req, res, errors) {
   const d = req.session.data
   res.render('country', {
     backLink: back(req, 'left'),
-    countryItems: [{ value: '', text: 'Choose a country' }].concat(COUNTRIES.map(c => ({ value: c.name, text: c.name, selected: c.name === d.country }))),
+    countryItems: [{ value: '', text: 'Choose a country' }].concat(COUNTRIES.map(c => ({ value: c.name, text: c.name, selected: c.name === d.country, attributes: COUNTRY_ALIASES[c.name] ? { 'data-alt': COUNTRY_ALIASES[c.name].join(' ').toLowerCase() } : undefined }))),
     ...errorLocals(errors)
   })
 }
@@ -264,6 +280,7 @@ router.post(P.job, guard('job'), (req, res) => {
   const v = D.clean(d.jobTitle).replace(/\s+/g, ' ')
   const match = D.findJob(v)
   d.jobTitle = match ? match.title : v
+  if (isChange(req) && d.cya && !sameText(d.cya.jobTitle, d.jobTitle)) { startRedo(d, 'job-title'); return res.redirect(P.employer) }
   next(req, res, 'employer')
 })
 
@@ -326,7 +343,8 @@ function renderCurrency (req, res, errors) {
   const d = req.session.data
   // One alphabetical list for everyone: no local currency first, so customers cannot tell which journey they are on
   res.render('currency', {
-    backLink: back(req, D.notStarted(d) ? 'startDate' : 'started'),
+    // V8.3 (UAT M2): after 'No, change my income', Back returns to 'Is your gross annual income correct?'
+    backLink: (d.confirmIncome === 'no' && awaitingConfirm(d)) ? P.confirmIncome : back(req, D.notStarted(d) ? 'startDate' : 'started'),
     currencyItems: [{ value: '', text: 'Choose a currency' }].concat(Object.entries(CURRENCIES)
       .sort((a, b) => a[1][0].localeCompare(b[1][0])).map(([code, c]) => ({ value: code, text: `${c[0]} (${code})`, selected: code === d.currency }))),
     ...errorLocals(errors)
@@ -359,6 +377,12 @@ router.post(P.income, guard('income'), (req, res) => {
   const errors = validate.income(d)
   if (errors.length) return renderIncome(req, res, errors)
   d.amount = D.clean(d.amount)
+  // V8.3: last question after a change of type of job or job title on Check your answers: upload evidence next
+  if (d.redo && D.firstMissing(d) === 'answers') {
+    delete d.redo
+    d.afterChecking = P.uploadIntro
+    return res.redirect(P.checking)
+  }
   // V7.4 (1 December): the income check runs HERE, when the customer selects Continue on the income page.
   // Already on the upload evidence route (for example changing the income on the recap): no check, back to Check your answers.
   if (D.onEvidenceRoute(d) || D.firstMissing(d) !== 'answers') return next(req, res, 'answers')
@@ -395,6 +419,8 @@ function runCheck (d) {
 router.get(P.answers, guard('answers'), (req, res) => {
   const d = req.session.data
   const recap = D.onEvidenceRoute(d) && Boolean(d.evidenceUploaded)
+  d.cya = { workType: d.workType, jobTitle: d.jobTitle }   // V8.3: the answers shown, to tell if a change is real
+  delete d.redo
   res.render('check-answers', {
     backLink: recap ? P.upload : P.income,
     recap,
